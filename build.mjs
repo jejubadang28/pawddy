@@ -1,4 +1,4 @@
-// MY BASE 사이트 만들기
+// Pawddy 사이트 만들기 (예전 이름 MY BASE)
 // 1) app.html 에 스타일·자료·동작을 모두 합쳐 한 파일로 만들고
 // 2) 그 파일을 비밀번호로 잠가 dist/index.html 로 만들어요 (StatiCrypt, 디자인은 login-template.html)
 // 3) 공개 자료실(share.html)에는 공개로 표시한 파일과 발표만 따로 넣어요 (dist/public.js)
@@ -210,6 +210,7 @@ console.log(`공개 자료실: 파일 ${pub.files.length}개, 발표 ${pub.decks
 // ---------- 나머지 파일 ----------
 for (const f of ['style.css', 'script.js', 'manifest.json', 'sw.js', 'privacy.html']) cpSync(f, `dist/${f}`);
 cpSync('icons', 'dist/icons', { recursive: true });
+cpSync('podi', 'dist/podi', { recursive: true });   // 포디 그림(모션 그림, 로고, 발바닥 도장, 기분 얼굴)
 if (existsSync('book')) cpSync('book', 'dist/book', { recursive: true });   // 문제편 사진(잠금, 열쇠는 드라이브 쪽에만)
 
 // ---------- 발표 (slides 폴더) ----------

@@ -1,4 +1,4 @@
-/* MY BASE 공통 동작 */
+/* Pawddy 공통 동작 (예전 이름 MY BASE) */
 (function () {
   var SITE = window.SITE || {};
   ['files', 'decks', 'events', 'periods', 'links'].forEach(function (k) { if (!SITE[k]) SITE[k] = []; });
@@ -335,15 +335,44 @@
       + '<iframe sandbox="allow-scripts allow-popups allow-forms allow-modals allow-downloads" allow="fullscreen; autoplay" allowfullscreen title="' + esc(title || '발표') + '" srcdoc="' + esc(t) + '"></iframe>'
       + '<script>var f=document.querySelector("iframe");f.addEventListener("load",function(){try{f.contentWindow.focus()}catch(e){}});<\/script></body></html>';
   }
+  /* ---------- 포디: 기다릴 때(털실 놀이 또는 걷다가 기지개, 기다릴 때마다 둘 중 하나) ---------- */
+  function podiHTML(kind, size, label) {
+    var st = ' style="--podi-size: ' + size + 'px" role="img" aria-label="' + label + '">';
+    if (kind === 'yarn') return '<div class="podi p-yarn wag ears blink play"' + st + '<i class="tail"></i><i class="body"></i><i class="string"></i><i class="ball"></i><i class="arm"></i><i class="ear l"></i><i class="ear r"></i><b class="look"><i class="open"></i><i class="shut"></i></b></div>';
+    if (kind === 'drape') return '<div class="podi p-drape ears blink"' + st + '<i class="body"></i><i class="ear l"></i><i class="ear r"></i><i class="open"></i><i class="shut"></i></div>';
+    return '<div class="podi p-walkst walkst"' + st + '<i class="frames"></i></div>';
+  }
+  function waitKind() { return Math.random() < 0.5 ? 'yarn' : 'walk'; }
+  function waitLabel(kind) { return kind === 'yarn' ? '털실을 굴리며 기다리는 포디' : '걷다가 기지개를 켜는 포디'; }
+  /* 화면 안에서 기다릴 때: 0.25초 뒤에 나타나고(CSS), 10초가 넘으면 '조금 오래 걸려요'를 더해요 */
+  function waitBox(msg, tag) {
+    var w = document.createElement(tag || 'div'), kind = waitKind();
+    w.className = 'podi-wait'; w.setAttribute('role', 'status');
+    w.innerHTML = podiHTML(kind, 176, waitLabel(kind)) + '<p></p><p class="slow" hidden>조금 오래 걸려요. 인터넷이 느릴 수 있어요.</p>';
+    w.querySelector('p').textContent = msg;
+    setTimeout(function () { var x = w.querySelector('.slow'); if (x) x.hidden = false; }, 10000);
+    return w;
+  }
+  /* 새 창에서 발표·파일을 여는 동안 띄우는 화면 */
+  function waitPage(title, msg) {
+    var esc = function (x) { return String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+    var night = document.documentElement.getAttribute('data-mode') === 'night', kind = waitKind();
+    var css = new URL('podi/podi.css', location.href).href;
+    return '<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>' + esc(title) + '</title>'
+      + '<link rel="stylesheet" href="' + esc(css) + '"><style>html,body{height:100%;margin:0}body{display:grid;place-content:center;justify-items:center;gap:6px;padding:24px;box-sizing:border-box;text-align:center;'
+      + 'background:' + (night ? '#1D1817;color:#DCCDC6' : '#FBF5EE;color:#5E4D48') + ';font:16px/1.6 "Noto Sans KR",system-ui,-apple-system,sans-serif;word-break:keep-all}'
+      + 'p{margin:0}.slow{font-size:14px;opacity:.85;visibility:hidden}</style></head><body>' + podiHTML(kind, 200, waitLabel(kind))
+      + '<p>' + esc(msg || '포디가 여는 중이에요…') + '</p><p class="slow">조금 오래 걸려요. 인터넷이 느릴 수 있어요.</p>'
+      + '<script>setTimeout(function(){document.querySelector(".slow").style.visibility="visible"},10000)<\/script></body></html>';
+  }
+  function writeWait(w, title, msg) {
+    if (!w) return;
+    try { w.document.open(); w.document.write(waitPage(title, msg)); w.document.close(); } catch (e) {}
+  }
   function openDriveDeck(d) {
     var w = null;
     try { w = window.open('', '_blank'); } catch (e) {}
-    if (w) {
-      try {
-        w.document.write('<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><body style="margin:0;height:100vh;display:grid;place-content:center;background:#0B1512;color:#C9D7CD;font:16px sans-serif">여는 중…</body>');
-        w.document.title = d.title;
-      } catch (e) {}
-    }
+    writeWait(w, d.title, '포디가 발표를 가져오고 있어요');
     drive(page === 'share' ? 'getPublic' : 'get', { id: d.driveId }).then(function (j) {
       var html = deckShell(d.title, j.text);
       if (w && !w.closed) { w.document.open(); w.document.write(html); w.document.close(); }
@@ -358,6 +387,7 @@
   function openLockedDeck(d) {
     var w = null;
     try { w = window.open('', '_blank'); } catch (e) {}
+    writeWait(w, d.title, '포디가 발표를 가져오고 있어요');
     (lockHash ? Promise.resolve(lockHash) : drive('siteKey').then(function (j) { lockHash = j.hash; return j.hash; })).then(function (h) {
       var url = d.url + '#staticrypt_pwd=' + encodeURIComponent(h);
       if (w && !w.closed) w.location.href = url; else location.href = url;
@@ -370,7 +400,7 @@
   function openPrivateFile(f) {
     var w = null;
     try { w = window.open('', '_blank'); } catch (e) {}
-    toast('파일을 받는 중…', 1500);
+    if (w) writeWait(w, f.name || '파일', '포디가 파일을 가져오고 있어요'); else toast('파일을 받는 중…', 1500);
     drive('fetch', { id: f.driveId }).then(function (j) {
       var bin = atob(j.data || ''), arr = new Uint8Array(bin.length);
       for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
@@ -537,16 +567,37 @@
       tx.textContent = '드라이브 ' + gb(q.used) + ' 사용 중 (용량 제한 없음)';
     }
   }
+  var driveListed = false;
   function loadDriveList() {
     if (!DRIVE || (page === 'app' && !driveOn)) return;
     if (page === 'app' && !can('files') && !can('slides')) return;
+    var waits = [];
+    /* 처음 받을 때만 포디가 기다려요(앱으로 돌아와 다시 받을 때는 조용히) */
+    (driveListed ? [] : page === 'app' ? ['file-list', 'deck-list'] : ['share-main']).forEach(function (id) {
+      var box = document.getElementById(id); if (!box) return;
+      var w = waitBox(page === 'app' ? '포디가 드라이브에서 목록을 받아 오고 있어요' : '포디가 공개 자료를 가져오고 있어요');
+      if (id === 'share-main') box.insertBefore(w, box.firstElementChild ? box.firstElementChild.nextSibling : null);
+      else box.parentNode.insertBefore(w, box);
+      waits.push(w);
+    });
+    function doneWait() { waits.forEach(function (w) { if (w.parentNode) w.parentNode.removeChild(w); }); waits = []; }
     drive(page === 'app' ? 'list' : 'listPublic').then(function (j) {
+      doneWait(); driveListed = true;
       driveFiles = []; driveDecks = []; driveInbox = [];
       (j.items || []).forEach(function (it) { (it.kind === 'decks' ? driveDecks : it.kind === 'inbox' ? driveInbox : driveFiles).push(fromDrive(it)); });
       renderFiles(); renderDecks(); updateCounts(); flashTarget();
       if (typeof renderGlance === 'function') renderGlance();
       renderQuota(j.quota);
-    }).catch(function (e) { if (page === 'app') toast('드라이브 목록을 불러오지 못했어요: ' + e.message, 4000); });
+    }).catch(function (e) {
+      if (page === 'app') { doneWait(); toast('드라이브 목록을 불러오지 못했어요: ' + e.message, 4000); return; }
+      waits.forEach(function (w) {
+        w.textContent = '';
+        w.appendChild(el('p', '', '자료를 불러오지 못했어요. 인터넷을 확인하고 다시 해 보세요.'));
+        var again = el('button', 'btn outline', '다시 불러오기'); again.type = 'button';
+        again.addEventListener('click', function () { doneWait(); loadDriveList(); });
+        w.appendChild(again);
+      });
+    });
   }
   loadDriveList();
 
@@ -1558,9 +1609,9 @@
   }
   function askNotify(then) {
     if (inFrame()) { toast('미리보기에서는 알림을 쓸 수 없어요'); return; }
-    if (!('Notification' in window) || !('serviceWorker' in navigator)) { toast('이 브라우저는 알림을 못 띄워요. 아이폰은 홈 화면에 추가한 MY BASE 아이콘으로 열어 주세요', 6000); return; }
+    if (!('Notification' in window) || !('serviceWorker' in navigator)) { toast('이 브라우저는 알림을 못 띄워요. 아이폰은 홈 화면에 추가한 Pawddy 아이콘으로 열어 주세요', 6000); return; }
     var go = function () {
-      if (Notification.permission !== 'granted') { toast(Notification.permission === 'denied' ? '알림이 막혀 있어요. 폰 설정에서 MY BASE 알림을 허용해 주세요' : '알림을 허용해야 띄울 수 있어요', 6000); return; }
+      if (Notification.permission !== 'granted') { toast(Notification.permission === 'denied' ? '알림이 막혀 있어요. 폰 설정에서 Pawddy 알림을 허용해 주세요' : '알림을 허용해야 띄울 수 있어요', 6000); return; }
       shadeReg().then(function (reg) { if (!reg) { toast('잠시 뒤 다시 눌러 주세요(앱 준비 중)'); return; } then(); });
     };
     if (Notification.permission === 'default') {
@@ -1737,6 +1788,7 @@
     var LT = readings && readings.length ? latestTest() : null;
     if (LT && !testDone(LT) && (parseYmd(tk) - parseYmd(LT.date)) / 864e5 <= 6) link('#test', bookIcon(), ['주간 점검']);
     if (driveInbox && driveInbox.length) link('#files', svgIcon(['M4 13h4l2 3h4l2-3h4', 'M4 13l2.5-7h11L20 13v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z']), ['받은 파일 ' + driveInbox.length + '개']);
+    if (!box.children.length) box.appendChild(el('p', 'muted empty', '남은 일정이 없어요'));
   }
   renderGlance();
 
@@ -1808,6 +1860,7 @@
       if (arc) arc.textContent = '';
       return;
     }
+    var rp = el('div', 'rd-podi'); rp.innerHTML = podiHTML('drape', 120, '같이 읽으려고 엎드린 포디'); latestBox.appendChild(rp);
     latestBox.appendChild(el('p', 'kicker', dayLabel(parseYmd(latest.date))));
     latestBox.appendChild(el('h1', '', '아침 읽기'));
     latestBox.appendChild(el('p', 'muted', latest.articles.length + '편, 약 ' + readMinutes(latest) + '분'));
@@ -2245,7 +2298,7 @@
     var v = document.querySelector('[data-view="read"]'), pn = document.querySelector('[data-page-name]');
     if (v && !v.hidden && location.hash === '#read-' + r.date) {
       if (pn) pn.textContent = $('rd-h').textContent;
-      document.title = $('rd-h').textContent + ' · MY BASE';
+      document.title = $('rd-h').textContent + ' · Pawddy';
     }
   }
 
@@ -3211,6 +3264,12 @@
   function diaryAll() { if (!store.diary || typeof store.diary !== 'object') store.diary = {}; return store.diary; }
   function diaryEntry(k) { return diaryAll()[k] || null; }
   function moodOf(e) { return e ? MOODS.filter(function (m) { return m[0] === e.mood; })[0] || null : null; }
+  /* 기분 그림: 이모지 대신 포디 얼굴(podi/mood/podi-mood-키.svg). 없으면 빈 칸 */
+  function moodSpan(cls, mood) {
+    var sp = el('span', cls);
+    if (mood) { var img = document.createElement('img'); img.className = 'mood-img'; img.alt = ''; img.src = 'podi/mood/podi-mood-' + mood[0] + '.svg'; img.decoding = 'async'; sp.appendChild(img); }
+    return sp;
+  }
   function mealsOf(e) { return MEALS.filter(function (m) { return e && e.meals && String(e.meals[m[0]] || '').trim(); }); }
   function dowName(k) { return DOW[parseYmd(k).getDay()]; }
   function aiOf(e) { return e && Array.isArray(e.ai) ? e.ai.filter(function (x) { return x && String(x.t || '').trim(); }) : []; }
@@ -3351,13 +3410,13 @@
       box.appendChild(el('p', 'dy-q-l', q[1]));
       q[2].forEach(function (m) {
         var b = el('button', 'dy-mood'); b.type = 'button';
-        var em = el('span', 'dy-emoji', m[1]); em.setAttribute('aria-hidden', 'true');
+        var em = moodSpan('dy-emoji', m); em.setAttribute('aria-hidden', 'true');
         b.appendChild(em); b.appendChild(el('span', 'dy-mood-l', m[2]));
         b.setAttribute('aria-pressed', e && e.mood === m[0] ? 'true' : 'false');
         b.addEventListener('click', function () {
           var all = diaryAll(), cur = all[dyDate] || { text: '', mood: '' };
           cur.mood = cur.mood === m[0] ? '' : m[0]; all[dyDate] = cur;
-          saveDiaryNow(); renderDiaryDay();
+          saveDiaryNow(); renderDiaryDay(); renderHomeMood();
           var again = document.querySelector('#dy-moods [data-mood="' + m[0] + '"]'); if (again) again.focus({ preventScroll: true });
         });
         b.setAttribute('data-mood', m[0]);
@@ -3513,7 +3572,7 @@
     var box = $('dy-peek'); box.textContent = '';
     var k = dySel, e = diaryEntry(k), today = ymd(new Date()), mood = moodOf(e);
     var top = el('div', 'dy-peek-top');
-    top.appendChild(el('span', 'dy-peek-e', mood ? mood[1] : ''));
+    top.appendChild(moodSpan('dy-peek-e', mood));
     var tt = el('div', 'dy-peek-tt');
     tt.appendChild(el('b', '', ymdLabel(k) + (k === today ? ' · 오늘' : '')));
     tt.appendChild(el('span', '', k > today ? '아직 오지 않은 날이에요' : mood ? mood[2] : e ? '기분은 안 골랐어요' : '아직 비어 있어요'));
@@ -3550,7 +3609,7 @@
         btn.setAttribute('aria-pressed', k === dySel ? 'true' : 'false');
         btn.setAttribute('aria-label', (mo + 1) + '월 ' + d + '일' + (e ? ', 일기 있음' + (mood ? ', ' + mood[2] : '') : ''));
         btn.appendChild(el('span', 'n', String(d)));
-        btn.appendChild(el('span', 'e', mood ? mood[1] : ''));
+        btn.appendChild(moodSpan('e', mood));
         var dots = el('span', 'dy-dots');
         if (mealsOf(e).length) dots.appendChild(el('span', 'dy-dot meal'));
         if (aiOf(e).length) dots.appendChild(el('span', 'dy-dot ai'));
@@ -3592,7 +3651,7 @@
         a.appendChild(dd);
         var body = el('div', 'dy-entry-b');
         var mrow = el('div', 'dy-entry-m');
-        mrow.appendChild(el('span', '', mood ? mood[1] : ''));
+        mrow.appendChild(moodSpan('dy-mrow-e', mood));
         mrow.appendChild(el('span', '', mood ? mood[2] : '기분은 안 골랐어요'));
         body.appendChild(mrow);
         var tx = (e.text || '').trim();
@@ -3717,8 +3776,46 @@
     var n = list.filter(function (it) { return isDone(k, it.id); }).length;
     $('hp-h').textContent = '오늘의 학습 플랜 ' + n + '/' + list.length;
     $('hp-bar').style.width = Math.round(n / list.length * 100) + '%';
+    if ($('hp-n')) $('hp-n').textContent = n + '/' + list.length;
+    var paws = $('hp-paws');
+    if (paws) {
+      paws.textContent = '';
+      paws.hidden = list.length > 12;
+      list.forEach(function (it, i) { paws.appendChild(el('i', i < n ? '' : 'off')); });
+    }
     var ul = $('hp-list'); ul.textContent = '';
-    list.forEach(function (it) { ul.appendChild(planRow(it, k, function () { renderHomePlan(); }, false)); });
+    list.forEach(function (it) { ul.appendChild(planRow(it, k, function () { renderHomePlan(); renderPlan(); }, false)); });
+    renderGreet();
+  }
+  /* 홈 인사: 손 흔드는 포디의 말풍선. 시간대 인사와 오늘 남은 메모·플랜 수 */
+  function renderGreet() {
+    var h = document.getElementById('home-title'), sum = document.getElementById('home-sum'); if (!h || !sum) return;
+    var hr = new Date().getHours();
+    h.textContent = hr >= 5 && hr < 11 ? '좋은 아침이에요!' : hr >= 11 && hr < 17 ? '좋은 오후예요!' : hr >= 17 && hr < 22 ? '좋은 저녁이에요!' : '좋은 밤이에요!';
+    var memos = (Array.isArray(store.todos) ? store.todos : []).filter(function (t) { return t && t.text && !t.done; }).length;
+    var plans = 0;
+    if (can('plan')) { var k = ymd(new Date()); plans = studyItems(new Date().getDay()).filter(function (it) { return !isDone(k, it.id); }).length; }
+    var parts = [];
+    if (memos) parts.push('메모 ' + memos + '개');
+    if (plans) parts.push('플랜 ' + plans + '개');
+    sum.textContent = parts.length ? '오늘 남은 일은 ' + parts.join(', ') + '예요' : '오늘 남은 일이 없어요. 잘했어요!';
+    renderHomeMood();
+  }
+  /* 홈 '오늘 기분' 카드: 오늘 고른 기분의 포디 얼굴, 아직이면 고르러 가기 */
+  function renderHomeMood() {
+    var a = document.getElementById('home-mood'); if (!a) return;
+    if (!can('diary') || !MOODS || !MOODS.length) { a.hidden = true; return; }
+    var m = moodOf(diaryEntry(ymd(new Date())));
+    a.hidden = false; a.textContent = '';
+    a.href = '#diary-' + ymd(new Date());
+    a.appendChild(el('span', 'card-h', '오늘 기분'));
+    var img = document.createElement('img'); img.alt = ''; img.width = 68; img.height = 68;
+    img.src = 'podi/mood/podi-mood-' + (m ? m[0] : 'good') + '.svg';
+    if (!m) img.style.opacity = '.45';
+    a.appendChild(img);
+    a.appendChild(el('span', 'hm-w', m ? m[2] : '아직 안 골랐어요'));
+    a.appendChild(el('span', 'hm-go', m ? '다이어리 쓰기' : '기분 고르기'));
+    a.setAttribute('aria-label', '오늘 기분 ' + (m ? m[2] : '아직 안 골랐어요') + ', 다이어리로 가기');
   }
   function renderPlanDays(selected) {
     var box = $('pl-days'); if (!box) return;
@@ -3753,6 +3850,12 @@
     });
     var k = dateOfDow(spDay), list = studyItems(spDay);
     $('pl-day-h').textContent = ymdLabel(k) + (spDay === todayDow ? ' · 오늘' : '') + (list.length ? ' · ' + list.filter(function (it) { return isDone(k, it.id); }).length + '/' + list.length + ' 했어요' : '');
+    var cheer = $('pl-cheer');
+    if (cheer) {
+      var left = list.filter(function (it) { return !isDone(k, it.id); }).length;
+      cheer.hidden = !(spDay === todayDow && list.length);
+      $('pl-cheer-t').textContent = !left ? '오늘 다 했어요!' : left === 1 ? '하나만 더!' : left + '개 남았어요, 힘내요!';
+    }
     var ul = $('pl-list'); ul.textContent = '';
     if (!list.length) ul.appendChild(el('li', 'empty', '이 요일에 정한 공부가 없어요. 아래에서 더해 보세요.'));
     list.forEach(function (it) { ul.appendChild(planRow(it, k, function () { renderPlan(); renderHomePlan(); }, true)); });
@@ -4939,9 +5042,12 @@
         li.appendChild(el('span', 'tx', t.text));
         itemList.appendChild(li);
       });
+      if (!items.length) itemList.appendChild(el('li', 'muted empty', '위 칸에 적으면 여기 모여요'));
+      var hmh = document.getElementById('hm-h'); if (hmh) hmh.textContent = items.length ? '메모 ' + items.length : '메모';
       var extra = items.length - SHOW;
       moreBtn.hidden = extra <= 0;
       moreBtn.textContent = showAll ? '접기' : extra + '개 더 보기';
+      renderGreet();
     }
     capForm.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -5034,7 +5140,7 @@
           countUp(v);
           var tt = dynTitle || v.getAttribute('data-title') || '';
           if (pageName) pageName.textContent = tt;
-          document.title = viewName === 'home' ? 'MY BASE' : tt + ' · MY BASE';
+          document.title = viewName === 'home' ? 'Pawddy' : tt + ' · Pawddy';
         }
       });
       if (viewHooks[viewName]) viewHooks[viewName]();

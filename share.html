@@ -3,20 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MY BASE 공개 자료실</title>
+<title>Pawddy 공개 자료실</title>
 <script>try { if (localStorage.getItem('mybase-mode') === 'night') document.documentElement.setAttribute('data-mode', 'night'); } catch (e) {}</script>
-<meta name="theme-color" content="#FFFFFF">
+<meta name="theme-color" content="#FBF5EE">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/app-192.png">
 <link rel="apple-touch-icon" href="icons/app-apple-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Outfit:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Fredoka:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="podi/podi.css">
 </head>
 <body data-page="share">
 <header class="topbar">
-  <a class="wordmark sm" href="share.html" aria-label="MY BASE 공개 자료실">MY BASE<span class="dot" aria-hidden="true"></span></a>
+  <a class="wordmark sm" href="share.html" aria-label="Pawddy 공개 자료실"><img class="wm-logo" src="podi/logo.svg" alt="" width="44" height="32">Pawddy</a>
   <div class="tb-tools">
     <button class="icon-btn" type="button" data-mode-toggle aria-pressed="false" aria-label="밤 모드로 바꾸기">
       <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>
@@ -27,7 +28,7 @@
   </div>
 </header>
 
-<main class="page">
+<main class="page" id="share-main">
   <div class="share-head">
     <h1>공개 자료실</h1>
   </div>

@@ -3,22 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MY BASE</title>
+<title>Pawddy</title>
 <script>try { if (localStorage.getItem('mybase-mode') === 'night') document.documentElement.setAttribute('data-mode', 'night'); } catch (e) {}</script>
-<meta name="theme-color" content="#FFFFFF">
+<meta name="theme-color" content="#FBF5EE">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/app-192.png">
 <link rel="apple-touch-icon" href="icons/app-apple-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Outfit:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Fredoka:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="podi/podi.css">
 </head>
 <body data-page="app">
 <!-- 구글 로그인 화면 (구글 로그인으로 만든 사이트에서만 보여요) -->
 <div class="auth" id="auth" hidden>
   <div class="auth-card">
-    <h1 class="wordmark lg">MY BASE<span class="dot" aria-hidden="true"></span></h1>
+    <div class="podi p-peek peek ears blink" style="--podi-size: 200px" role="img" aria-label="책상 위로 빼꼼 고개를 내민 포디"><b class="clip"><b class="rise"><i class="body"></i><i class="ear l"></i><i class="ear r"></i><i class="open"></i><i class="shut"></i></b></b><i class="edge"></i><i class="paws"></i></div>
+    <h1 class="wordmark lg"><img class="wm-logo" src="podi/logo.svg" alt="" width="44" height="32">Pawddy</h1>
+    <p class="auth-sub">포디랑 같이 쓰는 나의 아지트</p>
     <p class="auth-msg" id="auth-msg" aria-live="polite">구글 계정으로 들어와요</p>
     <div class="auth-google" id="auth-google"></div>
     <p class="auth-note" id="auth-note">처음이면 가입 신청이 돼요. 사이트 주인이 허락하면 들어올 수 있어요.</p>
@@ -27,7 +30,7 @@
   </div>
 </div>
 <header class="topbar" id="topbar">
-  <a class="wordmark sm" href="#home" data-nav="home" aria-label="MY BASE 홈">MY BASE<span class="dot" aria-hidden="true"></span></a>
+  <a class="wordmark sm" href="#home" data-nav="home" aria-label="Pawddy 홈"><img class="wm-logo" src="podi/logo.svg" alt="" width="44" height="32">Pawddy</a>
   <div class="tb-tools">
     <button class="icon-btn" type="button" data-mode-toggle aria-pressed="false" aria-label="밤 모드로 바꾸기">
       <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>
@@ -41,6 +44,10 @@
   </div>
 
   <nav class="pop apps" id="apps-menu" aria-label="메뉴" hidden>
+    <div class="pop-podi">
+      <div class="podi p-sit wag ears blink" style="--podi-size: 84px" role="img" aria-label="꼬리를 흔드는 포디"><i class="tail"></i><i class="body"></i><i class="ear l"></i><i class="ear r"></i><i class="open"></i><i class="shut"></i></div>
+      <p>어디로 갈까요?</p>
+    </div>
     <div class="apps-grid">
       <a class="app" href="#reading" data-nav="reading">
         <span class="app-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 21.5V5.5"/></svg></span>
@@ -83,8 +90,14 @@
 <main class="page">
   <!-- ======================= 홈 ======================= -->
   <section class="view home" data-view="home" data-title="홈" aria-labelledby="home-title">
-    <h1 class="wordmark lg" id="home-title">MY BASE<span class="dot" aria-hidden="true"></span></h1>
-    <p class="hero-date" data-today></p>
+    <div class="home-hero">
+      <div class="podi p-hello wag ears blink" style="--podi-size: 168px" role="img" aria-label="앞발을 흔들며 인사하는 포디"><i class="tail"></i><i class="body"></i><i class="ear l"></i><i class="ear r"></i><i class="open"></i><i class="shut"></i><i class="sym"></i></div>
+      <div class="bubble">
+        <h1 id="home-title">반가워요!</h1>
+        <p id="home-sum" aria-live="polite"></p>
+      </div>
+      <p class="hero-date" data-today></p>
+    </div>
     <form class="capture" id="cap-form" autocomplete="off">
       <label class="sr-only" for="cap-in">할 일이나 메모</label>
       <input id="cap-in" type="text" placeholder="할 일이나 메모 적기" enterkeyhint="done">
@@ -93,14 +106,30 @@
     <section class="notice-card" id="home-notice" hidden aria-label="공지">
       <a class="notice-link" id="hn-link" href="#notices"></a>
     </section>
-    <div class="today-links" id="today-links"></div>
-    <ul class="items" id="items" aria-label="할 일과 메모"></ul>
-    <button class="text-btn" type="button" id="items-more" hidden></button>
-    <section class="home-plan" id="home-plan" hidden aria-labelledby="hp-h">
-      <p class="study-h"><b id="hp-h">오늘의 학습 플랜</b><a class="text-btn small" href="#plan">플랜 고치기</a></p>
-      <div class="plan-bar" aria-hidden="true"><span id="hp-bar"></span></div>
-      <ul class="items plan-list" id="hp-list" aria-label="오늘의 학습 플랜"></ul>
-    </section>
+    <div class="home-grid">
+      <div class="hg-col">
+        <section class="card hg-today" aria-labelledby="ht-h">
+          <h2 class="card-h" id="ht-h">오늘</h2>
+          <div class="today-links" id="today-links"></div>
+        </section>
+        <section class="card hg-memo" aria-labelledby="hm-h">
+          <h2 class="card-h" id="hm-h">메모</h2>
+          <ul class="items" id="items" aria-label="할 일과 메모"></ul>
+          <button class="text-btn" type="button" id="items-more" hidden></button>
+        </section>
+      </div>
+      <div class="hg-col">
+        <section class="card home-plan" id="home-plan" hidden aria-labelledby="hp-h">
+          <h2 class="card-h"><span>학습 플랜</span><b id="hp-n"></b></h2>
+          <p class="sr-only" id="hp-h">오늘의 학습 플랜</p>
+          <div class="paw-track" id="hp-paws" aria-hidden="true"></div>
+          <div class="plan-bar" hidden aria-hidden="true"><span id="hp-bar"></span></div>
+          <ul class="items plan-list" id="hp-list" aria-label="오늘의 학습 플랜"></ul>
+          <a class="text-btn small" href="#plan">플랜 고치기</a>
+        </section>
+        <a class="card hg-mood" id="home-mood" href="#diary" hidden></a>
+      </div>
+    </div>
     <div class="study" id="home-study" hidden>
       <a class="study-book" id="hs-book" href="#book" hidden></a>
       <div id="hs-words" hidden>
@@ -317,6 +346,7 @@
 
     <div class="day-panel">
       <h2 class="day-h" id="day-h">11월 18일 수요일</h2>
+      <div class="podi p-point wag ears blink" style="--podi-size: 104px" role="img" aria-label="그날 일정을 앞발로 가리키는 포디"><i class="tail"></i><i class="body"></i><i class="ear l"></i><i class="ear r"></i><i class="open"></i><i class="shut"></i></div>
       <ul class="day-evs" id="day-evs"></ul>
       <p class="muted center" id="day-none">일정이 없어요</p>
       <details class="fold" id="day-tt">
@@ -534,6 +564,10 @@
       <p class="muted">요일마다 할 공부를 정해 두면 홈과 위젯에 오늘 할 것이 나와요.</p>
     </div>
     <div class="pl-week" id="pl-week" role="tablist" aria-label="요일"></div>
+    <div class="pl-cheer" id="pl-cheer" hidden>
+      <p id="pl-cheer-t" aria-live="polite"></p>
+      <div class="podi p-jump" style="--podi-size: 96px" role="img" aria-label="신나서 뛰는 포디"><i class="body"></i><i class="sym"></i></div>
+    </div>
     <p class="pl-day-h" id="pl-day-h"></p>
     <ul class="items plan-list" id="pl-list"></ul>
     <form class="pl-form" id="pl-form" autocomplete="off">

@@ -3,22 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>파일 보내기 · MY BASE</title>
-<meta name="description" content="MY BASE에 파일을 보내는 곳이에요.">
+<title>파일 보내기 · Pawddy</title>
+<meta name="description" content="Pawddy에 파일을 보내는 곳이에요.">
 <meta name="robots" content="noindex">
 <script>try { if (localStorage.getItem('mybase-mode') === 'night') document.documentElement.setAttribute('data-mode', 'night'); } catch (e) {}</script>
-<meta name="theme-color" content="#FFFFFF">
+<meta name="theme-color" content="#FBF5EE">
 <link rel="icon" href="icons/app-192.png">
 <link rel="apple-touch-icon" href="icons/app-apple-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Outfit:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Fredoka:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <!-- DRIVE -->
 </head>
 <body data-page="send">
 <header class="topbar">
-  <span class="wordmark sm" aria-label="MY BASE">MY BASE<span class="dot" aria-hidden="true"></span></span>
+  <span class="wordmark sm" aria-label="Pawddy"><img class="wm-logo" src="podi/logo.svg" alt="" width="44" height="32">Pawddy</span>
   <div class="tb-tools">
     <button class="icon-btn" type="button" id="mode-btn" aria-pressed="false" aria-label="밤 모드로 바꾸기">
       <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>
@@ -103,7 +103,7 @@
     wantPub = canPub && on;
     $('sd-vis-pub').setAttribute('aria-pressed', wantPub ? 'true' : 'false');
     $('sd-vis-own').setAttribute('aria-pressed', wantPub ? 'false' : 'true');
-    $('sd-vis-note').textContent = wantPub ? '공개 자료실에서 로그인 없이 누구나 보고 내려받을 수 있어요.' : 'MY BASE 주인만 볼 수 있어요.';
+    $('sd-vis-note').textContent = wantPub ? '공개 자료실에서 로그인 없이 누구나 보고 내려받을 수 있어요.' : 'Pawddy 주인만 볼 수 있어요.';
   }
   $('sd-vis-pub').addEventListener('click', function () { setVis(true); });
   $('sd-vis-own').addEventListener('click', function () { setVis(false); });
@@ -116,7 +116,7 @@
         if (!j || !j.ok) { off((j && j.error) || '받기 링크가 맞지 않아요.'); return; }
         canPub = !!j.public;
         $('sd-vis-box').hidden = !canPub;
-        who.textContent = canPub ? '공개로 보내면 공개 자료실에 올라가서 파일을 나눌 수 있어요.' : '보낸 파일은 MY BASE 주인만 볼 수 있어요.';
+        who.textContent = canPub ? '공개로 보내면 공개 자료실에 올라가서 파일을 나눌 수 있어요.' : '보낸 파일은 Pawddy 주인만 볼 수 있어요.';
         setVis(canPub);
       })
       .catch(function () { who.textContent = ''; });
