@@ -471,14 +471,24 @@
     box.appendChild(foot);
     return box;
   }
+  /* 드라이브 목록을 다 받았거나 받을 일이 없으면 true (빈 화면 포디를 보여도 되는 때) */
+  function filesReady() { return driveListed || !DRIVE || (page === 'app' && !driveOn); }
+  function boxPodi(text) {
+    var li = el('li', 'podi-empty');
+    li.innerHTML = '<div class="podi p-box ears blink" style="--podi-size: 140px" role="img" aria-label="빈 상자 안에 쏙 들어간 포디"><i class="body"></i><i class="ear l"></i><i class="ear r"></i><i class="open"></i><i class="shut"></i></div>';
+    li.appendChild(el('p', '', text));
+    return li;
+  }
   function renderFiles() {
     ['file-list', 'share-files'].forEach(function (id) {
       var box = document.getElementById(id); if (!box) return;
       var onlyPublic = id === 'share-files';
       box.textContent = '';
-      allFiles().filter(function (f) { return !onlyPublic || f.public; }).forEach(function (f, i) {
+      var list = allFiles().filter(function (f) { return !onlyPublic || f.public; });
+      list.forEach(function (f, i) {
         var li = fileItem(f); li.style.animationDelay = (i * 0.04) + 's'; box.appendChild(li);
       });
+      if (onlyPublic && !list.length && filesReady()) box.appendChild(boxPodi('아직 공개한 파일이 없어요.'));
     });
     if (typeof applyFiles === 'function') applyFiles();
   }
@@ -524,8 +534,11 @@
         li.hidden = !(okKind && okText);
         if (!li.hidden) shown += 1;
       });
-      empty.hidden = shown !== 0;
-      if (shown === 0) empty.textContent = q ? '"' + search.value.trim() + '" 이름의 파일이 없어요.' : '파일이 없어요.';
+      /* 비었을 때는 상자 속 포디. 드라이브 목록을 처음 받는 동안은(기다리는 포디가 있으니) 숨겨요 */
+      empty.hidden = shown !== 0 || !filesReady();
+      if (shown === 0) document.getElementById('file-empty-t').textContent = q ? '"' + search.value.trim() + '" 이름의 파일이 없어요.'
+        : kind !== 'all' ? '이 종류의 파일은 아직 없어요.'
+        : canUpload('files') ? '자료실이 비어 있어요. 올리기로 첫 파일을 넣어 보세요.' : '자료실이 아직 비어 있어요.';
     };
     search.addEventListener('input', applyFiles);
     document.querySelectorAll('[data-file-filter] button').forEach(function (b, _, all) {

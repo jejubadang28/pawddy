@@ -2,7 +2,7 @@
    - 인터넷이 끊겨도 마지막으로 본 화면을 열 수 있게 기본 파일을 저장해 둬요.
    - 알림을 누르면 사이트를 열어 줘요.
    사이트를 크게 고치면 아래 버전 숫자를 하나 올려 주세요. */
-var CACHE = 'mybase-v54';
+var CACHE = 'mybase-v55';
 var PIN_CACHE = 'mybase-pins';   // 알림창에 띄운 메모 목록 (버전이 바뀌어도 지우지 않아요)
 var CORE = [
   './', './index.html', './app.html', './share.html',
@@ -10,9 +10,9 @@ var CORE = [
   './icons/app-192.png', './icons/app-512.png',
   // 포디: 로고·발바닥 도장·홈 인사, 기다릴 때 그림(털실, 걷다가 기지개)은 미리 받아 둬서 바로 떠요
   './podi/podi.css', './podi/logo.svg', './podi/paw.png',
-  './podi/hello-body.webp', './podi/hello-tail.webp', './podi/hello-ear-left.webp', './podi/hello-ear-right.webp', './podi/hello-eyes-open.webp', './podi/hello-eyes-closed.webp', './podi/hello-sym.webp',
-  './podi/yarn-body.webp', './podi/yarn-tail.webp', './podi/yarn-arm.webp', './podi/yarn-ball.webp', './podi/yarn-string.webp', './podi/yarn-ear-left.webp', './podi/yarn-ear-right.webp', './podi/yarn-eyes-open.webp', './podi/yarn-eyes-closed.webp',
-  './podi/walkstretch-frames.webp'
+  './podi/hello-body.svg', './podi/hello-tail.svg', './podi/hello-ear-left.svg', './podi/hello-ear-right.svg', './podi/hello-eyes-open.svg', './podi/hello-eyes-closed.svg', './podi/hello-sym.svg',
+  './podi/yarn-body.svg', './podi/yarn-tail.svg', './podi/yarn-arm.svg', './podi/yarn-ball.svg', './podi/yarn-string.svg', './podi/yarn-ear-left.svg', './podi/yarn-ear-right.svg', './podi/yarn-eyes-open.svg', './podi/yarn-eyes-closed.svg',
+  './podi/walkstretch-frames.svg'
 ];
 
 self.addEventListener('install', function (e) {

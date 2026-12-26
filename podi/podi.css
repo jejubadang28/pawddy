@@ -1,4 +1,4 @@
-/* 포디 모션 - 규격: 프로젝트 문서 포디-모션-규격. 그림은 이 폴더의 webp(사이트 시안 캔버스와 같은 그림) */
+/* 포디 모션 - 규격: 프로젝트 문서 포디-모션-규격. 그림은 이 폴더의 svg 벡터(2026-12-27, 원본 부품을 색 층으로 따라 그림) */
 .podi{position:relative;width:var(--podi-size,160px);aspect-ratio:1}
 .podi i{position:absolute;inset:0;background:no-repeat 0 0/100% 100%}
 .podi i.ear{inset:auto;background-size:400% 100%}
@@ -34,78 +34,78 @@
 /* 저장 도장: 동그란 발이 내려와 종이를 꾹 누르고, 올라가면 발이 있던 자리에 발 크기의 자국이 남는다. 체크와 반짝이 뒤따른다. 2.4초.
    움직임을 끄면 발이 올라간 채 자국, 체크, 반짝이가 보인다 */
 @media (prefers-reduced-motion:reduce){.podi i,.podi b{animation:none!important}}
-.p-sit .body{background-image:url(sit-body.webp)}
-.p-sit .open{background-image:url(sit-eyes-open.webp)}
-.p-sit .shut{background-image:url(sit-eyes-closed.webp)}
-.p-sit .tail{background-image:url(sit-tail.webp)}
+.p-sit .body{background-image:url(sit-body.svg)}
+.p-sit .open{background-image:url(sit-eyes-open.svg)}
+.p-sit .shut{background-image:url(sit-eyes-closed.svg)}
+.p-sit .tail{background-image:url(sit-tail.svg)}
 .p-sit .tail{transform-origin:72.02% 82.91%}
-.p-sit .ear.l{background-image:url(sit-ear-left.webp);left:11.914%;top:15.430%;width:27.148%;height:22.266%}
-.p-sit .ear.r{background-image:url(sit-ear-right.webp);left:43.164%;top:11.523%;width:30.273%;height:20.703%}
-.p-hello .body{background-image:url(hello-body.webp)}
-.p-hello .open{background-image:url(hello-eyes-open.webp)}
-.p-hello .shut{background-image:url(hello-eyes-closed.webp)}
-.p-hello .tail{background-image:url(hello-tail.webp)}
-.p-hello .sym{background-image:url(hello-sym.webp)}
+.p-sit .ear.l{background-image:url(sit-ear-left.svg);left:11.914%;top:15.430%;width:27.148%;height:22.266%}
+.p-sit .ear.r{background-image:url(sit-ear-right.svg);left:43.164%;top:11.523%;width:30.273%;height:20.703%}
+.p-hello .body{background-image:url(hello-body.svg)}
+.p-hello .open{background-image:url(hello-eyes-open.svg)}
+.p-hello .shut{background-image:url(hello-eyes-closed.svg)}
+.p-hello .tail{background-image:url(hello-tail.svg)}
+.p-hello .sym{background-image:url(hello-sym.svg)}
 .p-hello .tail{transform-origin:72.02% 82.91%}
-.p-hello .ear.l{background-image:url(hello-ear-left.webp);left:12.109%;top:15.430%;width:26.953%;height:22.070%}
-.p-hello .ear.r{background-image:url(hello-ear-right.webp);left:43.164%;top:11.719%;width:30.273%;height:20.312%}
-.p-curious .body{background-image:url(curious-body.webp)}
-.p-curious .open{background-image:url(curious-eyes-open.webp)}
-.p-curious .shut{background-image:url(curious-eyes-closed.webp)}
-.p-curious .tail{background-image:url(curious-tail.webp)}
-.p-curious .sym{background-image:url(curious-sym.webp)}
+.p-hello .ear.l{background-image:url(hello-ear-left.svg);left:12.109%;top:15.430%;width:26.953%;height:22.070%}
+.p-hello .ear.r{background-image:url(hello-ear-right.svg);left:43.164%;top:11.719%;width:30.273%;height:20.312%}
+.p-curious .body{background-image:url(curious-body.svg)}
+.p-curious .open{background-image:url(curious-eyes-open.svg)}
+.p-curious .shut{background-image:url(curious-eyes-closed.svg)}
+.p-curious .tail{background-image:url(curious-tail.svg)}
+.p-curious .sym{background-image:url(curious-sym.svg)}
 .p-curious .tail{transform-origin:72.02% 82.91%}
-.p-curious .ear.l{background-image:url(curious-ear-left.webp);left:12.109%;top:15.430%;width:26.953%;height:22.070%}
-.p-curious .ear.r{background-image:url(curious-ear-right.webp);left:43.164%;top:11.523%;width:30.273%;height:20.508%}
+.p-curious .ear.l{background-image:url(curious-ear-left.svg);left:12.109%;top:15.430%;width:26.953%;height:22.070%}
+.p-curious .ear.r{background-image:url(curious-ear-right.svg);left:43.164%;top:11.523%;width:30.273%;height:20.508%}
 .p-curious .sym{transform-origin:81.40% 30.08%}
-.p-sorry .body{background-image:url(sorry-body.webp)}
-.p-sorry .open{background-image:url(sorry-eyes-open.webp)}
-.p-sorry .shut{background-image:url(sorry-eyes-closed.webp)}
-.p-sorry .tail{background-image:url(sorry-tail.webp)}
+.p-sorry .body{background-image:url(sorry-body.svg)}
+.p-sorry .open{background-image:url(sorry-eyes-open.svg)}
+.p-sorry .shut{background-image:url(sorry-eyes-closed.svg)}
+.p-sorry .tail{background-image:url(sorry-tail.svg)}
 .p-sorry .tail{transform-origin:72.02% 82.91%}
-.p-sorry .ear.l{background-image:url(sorry-ear-left.webp);left:12.109%;top:15.430%;width:26.953%;height:22.070%}
-.p-sorry .ear.r{background-image:url(sorry-ear-right.webp);left:43.164%;top:11.719%;width:30.273%;height:20.312%}
-.p-box .body{background-image:url(box-body.webp)}
-.p-box .open{background-image:url(box-eyes-open.webp)}
-.p-box .shut{background-image:url(box-eyes-closed.webp)}
-.p-box .ear.l{background-image:url(box-ear-left.webp);left:20.898%;top:12.695%;width:26.758%;height:19.922%}
-.p-box .ear.r{background-image:url(box-ear-right.webp);left:51.367%;top:12.695%;width:27.539%;height:20.312%}
-.p-yarn .body{background-image:url(yarn-body.webp)}
-.p-yarn .open{background-image:url(yarn-eyes-open.webp)}
-.p-yarn .shut{background-image:url(yarn-eyes-closed.webp)}
-.p-yarn .tail{background-image:url(yarn-tail.webp)}
-.p-yarn .arm{background-image:url(yarn-arm.webp)}
+.p-sorry .ear.l{background-image:url(sorry-ear-left.svg);left:12.109%;top:15.430%;width:26.953%;height:22.070%}
+.p-sorry .ear.r{background-image:url(sorry-ear-right.svg);left:43.164%;top:11.719%;width:30.273%;height:20.312%}
+.p-box .body{background-image:url(box-body.svg)}
+.p-box .open{background-image:url(box-eyes-open.svg)}
+.p-box .shut{background-image:url(box-eyes-closed.svg)}
+.p-box .ear.l{background-image:url(box-ear-left.svg);left:20.898%;top:12.695%;width:26.758%;height:19.922%}
+.p-box .ear.r{background-image:url(box-ear-right.svg);left:51.367%;top:12.695%;width:27.539%;height:20.312%}
+.p-yarn .body{background-image:url(yarn-body.svg)}
+.p-yarn .open{background-image:url(yarn-eyes-open.svg)}
+.p-yarn .shut{background-image:url(yarn-eyes-closed.svg)}
+.p-yarn .tail{background-image:url(yarn-tail.svg)}
+.p-yarn .arm{background-image:url(yarn-arm.svg)}
 .p-yarn .tail{transform-origin:77.88% 82.91%}
-.p-yarn .ball{background-image:url(yarn-ball.webp)}
-.p-yarn .string{background-image:url(yarn-string.webp)}
+.p-yarn .ball{background-image:url(yarn-ball.svg)}
+.p-yarn .string{background-image:url(yarn-string.svg)}
 .p-yarn .ball{transform-origin:25.39% 79.20%}
 .p-yarn .arm{transform-origin:42.19% 71.09%}
-.p-yarn .ear.l{background-image:url(yarn-ear-left.webp);left:17.773%;top:15.430%;width:27.148%;height:22.266%}
-.p-yarn .ear.r{background-image:url(yarn-ear-right.webp);left:49.023%;top:11.523%;width:30.273%;height:20.703%}
-.p-peek .body{background-image:url(peek-body.webp)}
-.p-peek .open{background-image:url(peek-eyes-open.webp)}
-.p-peek .shut{background-image:url(peek-eyes-closed.webp)}
-.p-peek .edge{background-image:url(peek-edge.webp)}
-.p-peek .paws{background-image:url(peek-paws.webp)}
+.p-yarn .ear.l{background-image:url(yarn-ear-left.svg);left:17.773%;top:15.430%;width:27.148%;height:22.266%}
+.p-yarn .ear.r{background-image:url(yarn-ear-right.svg);left:49.023%;top:11.523%;width:30.273%;height:20.703%}
+.p-peek .body{background-image:url(peek-body.svg)}
+.p-peek .open{background-image:url(peek-eyes-open.svg)}
+.p-peek .shut{background-image:url(peek-eyes-closed.svg)}
+.p-peek .edge{background-image:url(peek-edge.svg)}
+.p-peek .paws{background-image:url(peek-paws.svg)}
 .p-peek .clip{clip-path:inset(0 0 21.338% 0)}
-.p-peek .ear.l{background-image:url(peek-ear-left.webp);left:12.500%;top:17.578%;width:36.133%;height:27.148%}
-.p-peek .ear.r{background-image:url(peek-ear-right.webp);left:51.367%;top:17.578%;width:36.133%;height:27.148%}
+.p-peek .ear.l{background-image:url(peek-ear-left.svg);left:12.500%;top:17.578%;width:36.133%;height:27.148%}
+.p-peek .ear.r{background-image:url(peek-ear-right.svg);left:51.367%;top:17.578%;width:36.133%;height:27.148%}
 
-.p-point .body{background-image:url(point-body.webp)}
-.p-point .open{background-image:url(point-eyes-open.webp)}
-.p-point .shut{background-image:url(point-eyes-closed.webp)}
-.p-point .tail{background-image:url(point-tail.webp)}
+.p-point .body{background-image:url(point-body.svg)}
+.p-point .open{background-image:url(point-eyes-open.svg)}
+.p-point .shut{background-image:url(point-eyes-closed.svg)}
+.p-point .tail{background-image:url(point-tail.svg)}
 .p-point .tail{transform-origin:72.02% 82.91%}
-.p-point .ear.l{background-image:url(point-ear-left.webp);left:12.109%;top:15.430%;width:26.953%;height:22.070%}
-.p-point .ear.r{background-image:url(point-ear-right.webp);left:43.164%;top:11.719%;width:30.273%;height:20.312%}
-.p-drape .body{background-image:url(drape-body.webp)}
-.p-drape .open{background-image:url(drape-eyes-open.webp)}
-.p-drape .shut{background-image:url(drape-eyes-closed.webp)}
-.p-drape .ear.l{background-image:url(drape-ear-left.webp);left:12.109%;top:15.430%;width:26.953%;height:22.070%}
-.p-drape .ear.r{background-image:url(drape-ear-right.webp);left:43.164%;top:11.719%;width:30.273%;height:20.312%}
-.p-jump .body{background-image:url(jump-body.webp)}
-.p-jump .sym{background-image:url(jump-sym.webp)}
+.p-point .ear.l{background-image:url(point-ear-left.svg);left:12.109%;top:15.430%;width:26.953%;height:22.070%}
+.p-point .ear.r{background-image:url(point-ear-right.svg);left:43.164%;top:11.719%;width:30.273%;height:20.312%}
+.p-drape .body{background-image:url(drape-body.svg)}
+.p-drape .open{background-image:url(drape-eyes-open.svg)}
+.p-drape .shut{background-image:url(drape-eyes-closed.svg)}
+.p-drape .ear.l{background-image:url(drape-ear-left.svg);left:12.109%;top:15.430%;width:26.953%;height:22.070%}
+.p-drape .ear.r{background-image:url(drape-ear-right.svg);left:43.164%;top:11.719%;width:30.273%;height:20.312%}
+.p-jump .body{background-image:url(jump-body.svg)}
+.p-jump .sym{background-image:url(jump-sym.svg)}
 @keyframes podi-seq-walkst{0.000%{background-position:0.0000% 0}1.205%{background-position:4.5455% 0}2.410%{background-position:9.0909% 0}3.614%{background-position:13.6364% 0}4.819%{background-position:18.1818% 0}6.024%{background-position:22.7273% 0}7.229%{background-position:27.2727% 0}8.434%{background-position:31.8182% 0}9.639%{background-position:36.3636% 0}10.843%{background-position:40.9091% 0}12.048%{background-position:45.4545% 0}13.253%{background-position:50.0000% 0}14.458%{background-position:0.0000% 0}15.663%{background-position:4.5455% 0}16.867%{background-position:9.0909% 0}18.072%{background-position:13.6364% 0}19.277%{background-position:18.1818% 0}20.482%{background-position:22.7273% 0}21.687%{background-position:27.2727% 0}22.892%{background-position:31.8182% 0}24.096%{background-position:36.3636% 0}25.301%{background-position:40.9091% 0}26.506%{background-position:45.4545% 0}27.711%{background-position:50.0000% 0}28.916%{background-position:0.0000% 0}30.120%{background-position:4.5455% 0}31.325%{background-position:9.0909% 0}32.530%{background-position:13.6364% 0}33.735%{background-position:18.1818% 0}34.940%{background-position:22.7273% 0}36.145%{background-position:27.2727% 0}37.349%{background-position:31.8182% 0}38.554%{background-position:36.3636% 0}39.759%{background-position:40.9091% 0}40.964%{background-position:45.4545% 0}42.169%{background-position:50.0000% 0}43.373%{background-position:0.0000% 0}44.578%{background-position:54.5455% 0}45.783%{background-position:59.0909% 0}46.988%{background-position:63.6364% 0}48.193%{background-position:68.1818% 0}49.398%{background-position:68.1818% 0}50.602%{background-position:68.1818% 0}51.807%{background-position:68.1818% 0}53.012%{background-position:68.1818% 0}54.217%{background-position:68.1818% 0}55.422%{background-position:68.1818% 0}56.627%{background-position:68.1818% 0}57.831%{background-position:68.1818% 0}59.036%{background-position:68.1818% 0}60.241%{background-position:72.7273% 0}61.446%{background-position:77.2727% 0}62.651%{background-position:81.8182% 0}63.855%{background-position:86.3636% 0}65.060%{background-position:90.9091% 0}66.265%{background-position:95.4545% 0}67.470%{background-position:100.0000% 0}68.675%{background-position:100.0000% 0}69.880%{background-position:100.0000% 0}71.084%{background-position:100.0000% 0}72.289%{background-position:100.0000% 0}73.494%{background-position:100.0000% 0}74.699%{background-position:100.0000% 0}75.904%{background-position:100.0000% 0}77.108%{background-position:100.0000% 0}78.313%{background-position:100.0000% 0}79.518%{background-position:100.0000% 0}80.723%{background-position:100.0000% 0}81.928%{background-position:100.0000% 0}83.133%{background-position:100.0000% 0}84.337%{background-position:90.9091% 0}85.542%{background-position:86.3636% 0}86.747%{background-position:81.8182% 0}87.952%{background-position:77.2727% 0}89.157%{background-position:72.7273% 0}90.361%{background-position:68.1818% 0}91.566%{background-position:68.1818% 0}92.771%{background-position:68.1818% 0}93.976%{background-position:68.1818% 0}95.181%{background-position:68.1818% 0}96.386%{background-position:63.6364% 0}97.590%{background-position:59.0909% 0}98.795%{background-position:54.5455% 0}100%{background-position:54.5455% 0}}
 .walkst .frames{animation:podi-seq-walkst 6.917s step-end infinite}
-.p-walkst .frames{background-image:url(walkstretch-frames.webp);background-size:2300% 100%}
+.p-walkst .frames{background-image:url(walkstretch-frames.svg);background-size:2300% 100%}
 @media (prefers-reduced-motion:reduce){.podi i,.podi b{animation:none!important}}
