@@ -21,7 +21,8 @@ import java.util.Locale;
  * 알람 목록(이 폰에만 저장)과 예약. 알라미에서 따온 것: 미션으로 끄기, 다시 울림 횟수 제한, 소리 점점 크게,
  * 다시 잠들기 막기(끄고 5분 뒤 '깨어 있어요?'), 끈 뒤에 열 화면. 여기에 더해 한 알람에 시각 여러 개(기상 묶음)를 넣고,
  * 일어나면 그날 남은 시각은 건너뛰어요.
- * 가장 가까운 한 번만 AlarmManager.setAlarmClock 으로 예약하고, 울릴 때마다 다음 것을 다시 예약해요.
+ * 알람마다, 시각마다 따로 AlarmManager.setAlarmClock 으로 예약해요(폰 시계에 알람을 여러 개 맞춘 것처럼).
+ * 예전에는 가장 가까운 하나만 예약하고 울릴 때마다 다음 것을 이어 붙여서, 한 번이 빠지면 뒤가 다 안 울렸어요(12/28 고침).
  */
 final class Alarms {
     private Alarms() {}
@@ -406,32 +407,162 @@ final class Alarms {
         return best;
     }
 
-    /** 가장 가까운 하나만 예약해요. 알람을 바꿀 때, 울린 뒤, 폰을 켰을 때, 시간이 바뀌었을 때 불러요. */
+    // ---------- 예약: 시각마다 한 칸씩 ----------
+
+    private static final int OLD_CODE = 900;          // 예전 한 칸 예약(지우기만 해요)
+    private static final int RING_BASE = 100000;      // 알람 시각: RING_BASE + id*50 + 몇 번째 시각
+    private static final int PEND_BASE = 300000;      // 다시 울림·깨어 있어요?·울려 보기: PEND_BASE + (id+1000)*4 + 종류
+    static final int MAX_TIMES = 50;
+
+    static int ringCode(int id, int i) {
+        return RING_BASE + id * MAX_TIMES + i;
+    }
+
+    private static int pendCode(int id, String mode) {
+        int k = "snooze".equals(mode) ? 0 : "check".equals(mode) ? 1 : "test".equals(mode) ? 2 : 3;
+        return PEND_BASE + (id + 1000) * 4 + k;
+    }
+
+    /** 시각 m 하나만 보고 from 뒤에 처음 울릴 때. 그냥 잘래요·일어났어요 날이면 오늘 것은 건너뛰어요. */
+    private static long nextSlot(Context c, Alarm a, int m, long from) {
+        Alarm one = new Alarm();
+        one.on = a.on;
+        one.days = a.days;
+        one.times = new int[]{m};
+        long t = nextOf(one, from);
+        if (t <= 0 || !(sleptToday(c, a.id) || (a.stopRest && upToday(c, a.id)))) return t;
+        Calendar end = Calendar.getInstance();
+        end.set(Calendar.HOUR_OF_DAY, 23);
+        end.set(Calendar.MINUTE, 59);
+        end.set(Calendar.SECOND, 59);
+        end.set(Calendar.MILLISECOND, 999);
+        return t <= end.getTimeInMillis() ? nextOf(one, end.getTimeInMillis()) : t;
+    }
+
+    /** 방금 울린 칸은 같은 시각으로 다시 예약하지 않게 적어 둬요(AlarmReceiver 가 불러요). */
+    static void fired(Context c, int code, long at) {
+        if (code > 0 && at > 0) Data.prefs(c).edit().putLong("firedAt_" + code, at).putLong("lastFireAt", System.currentTimeMillis()).apply();
+    }
+
+    /** 알람이 울리는 중이거나 곧(20분 안) 울리거나 방금(15분 안) 울렸으면 true. 이때는 앱을 저절로 업데이트하지 않아요(업데이트하면 앱이 잠깐 꺼져요). */
+    static boolean busy(Context c) {
+        if (AlarmService.ringingId >= 0) return true;
+        SharedPreferences p = Data.prefs(c);
+        long now = System.currentTimeMillis(), at = p.getLong("nextAt", -1);
+        if (at > 0 && at - now < 20 * 60000L) return true;
+        return now - p.getLong("lastFireAt", 0) < 15 * 60000L;
+    }
+
+    private static PendingIntent firePi(Context c, int code, Intent fire, int flags) {
+        return PendingIntent.getBroadcast(c, code, fire, flags | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    /** 켜 둔 알람의 시각마다, 그리고 다시 울림·깨어 있어요? 마다 따로 예약해요.
+     *  알람을 바꿀 때, 울린 뒤, 폰을 켰을 때, 시간이 바뀌었을 때, 앱을 업데이트했을 때 불러요. */
     static void schedule(Context c) {
         AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
         if (am == null) return;
-        Intent fire = new Intent(c, AlarmReceiver.class).setAction(AlarmReceiver.ACTION_FIRE);
-        PendingIntent old = PendingIntent.getBroadcast(c, 900, fire, PendingIntent.FLAG_NO_CREATE | PendingIntent.FLAG_IMMUTABLE);
-        if (old != null) am.cancel(old);
-        Next n = next(c, System.currentTimeMillis() + 30000L);
-        SharedPreferences.Editor ed = Data.prefs(c).edit();
-        if (n.at < 0) {
-            ed.remove("nextAt").remove("nextId").remove("nextMode").apply();
-            return;
+        SharedPreferences p = Data.prefs(c);
+        long now = System.currentTimeMillis();
+        Intent base = new Intent(c, AlarmReceiver.class).setAction(AlarmReceiver.ACTION_FIRE);
+
+        // 예전 한 칸 예약은 지워요
+        PendingIntent old = firePi(c, OLD_CODE, base, PendingIntent.FLAG_NO_CREATE);
+        if (old != null) {
+            am.cancel(old);
+            old.cancel();
         }
-        fire.putExtra("id", n.id).putExtra("min", n.minute).putExtra("mode", n.mode).putExtra("at", n.at);
-        PendingIntent pi = PendingIntent.getBroadcast(c, 900, fire, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+
+        // 이번에 예약할 칸들: {code, at, id, minute, mode}
+        List<long[]> slots = new ArrayList<>();
+        List<String> modes = new ArrayList<>();
+        for (Alarm a : load(c)) {
+            if (!a.on) continue;
+            for (int i = 0; i < a.times.length && i < MAX_TIMES; i++) {
+                int code = ringCode(a.id, i);
+                long from = Math.max(now, p.getLong("firedAt_" + code, 0));
+                long t = nextSlot(c, a, a.times[i], from);
+                if (t <= 0) continue;
+                slots.add(new long[]{code, t, a.id, a.times[i]});
+                modes.add("ring");
+            }
+        }
+        JSONArray arr = pending(p);
+        for (int i = 0; i < arr.length(); i++) {
+            JSONObject o = arr.optJSONObject(i);
+            if (o == null) continue;
+            long t = o.optLong("at");
+            if (t < now - 60000L) continue;   // 1분 넘게 지난 것은 버려요
+            String mode = o.optString("mode", "snooze");
+            int id = o.optInt("id");
+            slots.add(new long[]{pendCode(id, mode), Math.max(t, now + 1000L), id, o.optInt("min")});
+            modes.add(mode);
+        }
+
+        boolean exact = true;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !am.canScheduleExactAlarms()) exact = false;
         Intent show = new Intent(c, ExtrasActivity.class).putExtra(ExtrasActivity.EXTRA_TAB, 1).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         PendingIntent showPi = PendingIntent.getActivity(c, 901, show, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        boolean exact = true;
-        try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !am.canScheduleExactAlarms()) exact = false;
-            if (exact) am.setAlarmClock(new AlarmManager.AlarmClockInfo(n.at, showPi), pi);
-        } catch (SecurityException e) {
-            exact = false;
+        StringBuilder codes = new StringBuilder();
+        java.util.Set<Integer> now0 = new java.util.HashSet<>();
+        for (int k = 0; k < slots.size(); k++) {
+            long[] s = slots.get(k);
+            int code = (int) s[0];
+            if (!now0.add(code)) continue;
+            Intent fire = new Intent(base).putExtra("id", (int) s[2]).putExtra("min", (int) s[3])
+                    .putExtra("mode", modes.get(k)).putExtra("at", s[1]).putExtra("code", code);
+            PendingIntent pi = firePi(c, code, fire, PendingIntent.FLAG_UPDATE_CURRENT);
+            boolean ok = false;
+            if (exact) {
+                try {
+                    am.setAlarmClock(new AlarmManager.AlarmClockInfo(s[1], showPi), pi);
+                    ok = true;
+                } catch (SecurityException e) {
+                    exact = false;
+                }
+            }
+            if (!ok) am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, s[1], pi);
+            codes.append(codes.length() == 0 ? "" : ",").append(code);
         }
-        if (!exact) am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, n.at, pi);
-        ed.putLong("nextAt", n.at).putInt("nextId", n.id).putString("nextMode", n.mode).putBoolean("exactOk", exact).apply();
+
+        // 지난번에 예약했는데 이번에는 없는 칸(지운 알람·뺀 시각·끈 알람)은 지워요
+        for (String x : p.getString("alarmCodes", "").split(",")) {
+            int code = parse(x, -1);
+            if (code <= 0 || now0.contains(code)) continue;
+            PendingIntent pi = firePi(c, code, base, PendingIntent.FLAG_NO_CREATE);
+            if (pi != null) {
+                am.cancel(pi);
+                pi.cancel();
+            }
+        }
+
+        Next n = next(c, now);
+        SharedPreferences.Editor ed = p.edit().putString("alarmCodes", codes.toString()).putBoolean("exactOk", exact);
+        if (n.at < 0) ed.remove("nextAt").remove("nextId").remove("nextMode");
+        else ed.putLong("nextAt", n.at).putInt("nextId", n.id).putString("nextMode", n.mode);
+        ed.apply();
+    }
+
+    /** 앞으로 하루 안에 예약된 기상 시각들: "06:00 · 06:30 · 07:00" (다이어리처럼 쓰기 화면 알람은 빼요) */
+    static String queueLine(Context c) {
+        long now = System.currentTimeMillis();
+        List<Long> ts = new ArrayList<>();
+        for (Alarm a : load(c)) {
+            if (!a.on || "diary".equals(a.after)) continue;
+            for (int m : a.times) {
+                long t = nextSlot(c, a, m, now);
+                if (t > 0 && t - now <= 86400000L) ts.add(t);
+            }
+        }
+        Collections.sort(ts);
+        StringBuilder sb = new StringBuilder();
+        Calendar cal = Calendar.getInstance();
+        for (int i = 0; i < ts.size() && i < 10; i++) {
+            cal.setTimeInMillis(ts.get(i));
+            sb.append(sb.length() == 0 ? "" : " · ").append(hm(cal.get(Calendar.HOUR_OF_DAY) * 60 + cal.get(Calendar.MINUTE)));
+        }
+        if (ts.size() > 10) sb.append(" …");
+        return sb.toString();
     }
 
     /** 다음 기상 알람(다이어리처럼 쓰기 화면이 뜨는 알람은 빼고) 한 줄: "토요일 06:00 주말 기상" (없으면 빈 글자) */

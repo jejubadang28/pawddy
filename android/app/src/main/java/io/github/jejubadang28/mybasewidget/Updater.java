@@ -93,6 +93,7 @@ final class Updater {
 
     /** 예약 작업에서: 6시간에 한 번 새 버전을 알아보고, 있으면 저절로 깔거나 알림을 띄워요. */
     static void background(Context c) {
+        if (Alarms.busy(c)) return;   // 알람 앞뒤에는 앱을 끄지 않아요(다음 작업 때 다시 봐요)
         SharedPreferences p = Data.prefs(c);
         if (System.currentTimeMillis() - p.getLong("updCheckAt", 0) < 6 * 3600000L) {
             if (newer(c) && p.getLong("updNotified", 0) != p.getLong("updCode", 0)) notifyNew(c);
