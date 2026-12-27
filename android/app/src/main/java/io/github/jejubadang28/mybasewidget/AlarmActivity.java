@@ -58,6 +58,8 @@ public class AlarmActivity extends Activity {
     private LinearLayout box;
     private ScrollView scroll;
     private boolean ringing, inMission, loudAgain, missionWasWord;
+    /** 미션을 푸는 중인 알람 번호(없으면 -1). 같은 묶음의 다음 시각이 와도 미션을 처음으로 되돌리지 않으려고 AlarmReceiver 가 봐요. */
+    static volatile int missionId = -1;
     private SensorManager sm;
     private SensorEventListener listener;
     private final Runnable idle = () -> {
@@ -128,6 +130,7 @@ public class AlarmActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (a != null && missionId == a.id) missionId = -1;
         stopSensors();
         h.removeCallbacksAndMessages(null);
         super.onDestroy();
@@ -168,6 +171,7 @@ public class AlarmActivity extends Activity {
     private void showRing() {
         ringing = true;
         inMission = false;
+        missionId = -1;
         dark();
         boolean need = a.needsMission(min);
         center(new SimpleDateFormat("M월 d일 EEEE", Locale.KOREAN).format(new Date()), 15, Ui.SUB, false).setPadding(0, Ui.dp(this, 30), 0, 0);
@@ -282,6 +286,7 @@ public class AlarmActivity extends Activity {
 
     private void sleepIn() {
         inMission = false;
+        missionId = -1;
         ringing = false;
         h.removeCallbacksAndMessages(null);
         stopSensors();
@@ -370,6 +375,7 @@ public class AlarmActivity extends Activity {
 
     private void startMission() {
         inMission = true;
+        missionId = a.id;
         AlarmService.send(this, AlarmService.ACTION_QUIET);
         h.removeCallbacks(idle);
         h.postDelayed(idle, 30000);
@@ -758,6 +764,7 @@ public class AlarmActivity extends Activity {
 
     private void dismissed() {
         inMission = false;
+        missionId = -1;
         ringing = false;
         h.removeCallbacks(idle);
         stopSensors();
@@ -858,6 +865,7 @@ public class AlarmActivity extends Activity {
     private void showCheck() {
         ringing = true;
         inMission = false;
+        missionId = -1;
         dark();
         center("다시 잠들기 막기", 14, Ui.SUB, false).setPadding(0, Ui.dp(this, 80), 0, 0);
         center("깨어 있어요?", 34, 0xFFFFFFFF, true);

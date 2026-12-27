@@ -78,6 +78,15 @@ tap "다음 달"; shot 22-tab-cal-next 3
 tap "메모"; sleep 2
 adb shell cmd uimode night yes; shot 23-tab-night 6
 adb shell cmd uimode night no; sleep 3
+# 알람: 학습 계획 알람을 넣고, 시각마다 따로 예약됐는지 봐요(기상 8 + 다이어리 1 + 주말 1)
+adb shell am start -W -a android.intent.action.VIEW -d "mybasewidget://extras/alarm" -n $P/.ExtrasActivity; sleep 3
+shot 24-alarm-list 1
+for _ in 1 2 3; do adb shell input swipe 540 1900 540 700 300; sleep 1; done
+tap "넣기|다시 넣기"; sleep 3
+for _ in 1 2 3 4; do adb shell input swipe 540 700 540 1900 300; sleep 1; done
+shot 25-alarm-preset 1
+adb shell dumpsys alarm > /tmp/alarm.txt 2>/dev/null || true
+{ echo "ALARM_FIRE 예약 수: $(grep -c 'ALARM_FIRE' /tmp/alarm.txt)"; grep -B3 -A4 'ALARM_FIRE' /tmp/alarm.txt | head -120; } > shots/alarms.txt || true
 timeout 40 adb shell am start -W -n $P/.MainActivity; shot 11-launch 10
 adb shell dumpsys package $P | grep -iE "DelegationService|NotificationPermission" > shots/services.txt || true
 adb logcat -d -s AndroidRuntime:E > shots/crash.txt || true

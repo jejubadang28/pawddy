@@ -64,6 +64,12 @@ public class AlarmListActivity extends Activity {
         TextView big = Ui.text(this, nx.isEmpty() ? "없어요" : nx, nx.length() > 12 ? 22 : 30, Ui.INK, true);
         ht.addView(big, Ui.full(this, 2));
         if (nx.isEmpty()) ht.addView(Ui.text(this, list0.isEmpty() ? "아직 알람이 없어요. ＋ 로 만들어요." : "켜 둔 알람이 없어요.", 13, Ui.GREY, false), Ui.full(this, 2));
+        String q = Alarms.queueLine(this);
+        if (q.contains("·")) {
+            // 시각마다 따로 예약돼요: 하루 안에 울릴 기상 시각을 다 보여 줘요
+            ht.addView(Ui.text(this, "하루 안에 울릴 시각", 12, Ui.GREY, false), Ui.full(this, 8));
+            ht.addView(Ui.text(this, q, 14, Ui.INK, false), Ui.full(this, 2));
+        }
         hr.addView(ht, Ui.weight(this, 1, 0));
         hr.addView(Ui.podi(this, R.drawable.podi_box, 96, "상자 속 포디"));
         hero.addView(hr);
