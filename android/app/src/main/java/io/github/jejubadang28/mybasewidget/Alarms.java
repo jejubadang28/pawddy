@@ -338,6 +338,17 @@ final class Alarms {
         p.edit().putString("alarmPend", next.toString()).commit();
     }
 
+    /** 이 알람에 아직 오지 않은 mode(check 등) 예약이 있는지. */
+    static boolean hasPending(Context c, int id, String mode) {
+        JSONArray arr = pending(Data.prefs(c));
+        long now = System.currentTimeMillis();
+        for (int i = 0; i < arr.length(); i++) {
+            JSONObject o = arr.optJSONObject(i);
+            if (o != null && o.optInt("id") == id && mode.equals(o.optString("mode")) && o.optLong("at") > now - 60000L) return true;
+        }
+        return false;
+    }
+
     private static JSONArray pending(SharedPreferences p) {
         try {
             return new JSONArray(p.getString("alarmPend", "[]"));
