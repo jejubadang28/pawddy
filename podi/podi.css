@@ -23,7 +23,7 @@
 .play .ball{animation:podi-yarn-ball 3.4s infinite}
 .play .string{animation:podi-yarn-string 3.4s infinite}
 @keyframes podi-yarn-ball{0%,32%{transform:none;animation-timing-function:cubic-bezier(.15,.7,.35,1)}52%,58%{transform:translateX(-14.648%) rotate(-95.5deg);animation-timing-function:ease-in-out}82%,100%{transform:none}}
-@keyframes podi-yarn-string{0%,32%{transform:none;animation-timing-function:cubic-bezier(.15,.7,.35,1)}52%,58%{transform:translateX(-14.648%);animation-timing-function:ease-in-out}82%,100%{transform:none}}
+@keyframes podi-yarn-string{0%,32%{clip-path:inset(0 0 0 25.29%);animation-timing-function:cubic-bezier(.15,.7,.35,1)}52%,58%{clip-path:inset(0 0 0 10.64%);animation-timing-function:ease-in-out}82%,100%{clip-path:inset(0 0 0 25.29%)}}
 .play .look{animation:podi-yarn-look 3.4s infinite}
 @keyframes podi-yarn-look{0%,33%{transform:none;animation-timing-function:ease-out}46%,60%{transform:translateX(-1.1%);animation-timing-function:ease-in-out}80%,100%{transform:none}}
 /* 빼꼼: 선 뒤에서 머리가 올라왔다 내려가기, 4초 (선 아래는 잘림) */
@@ -77,7 +77,7 @@
 .p-yarn .arm{background-image:url(yarn-arm.svg)}
 .p-yarn .tail{transform-origin:77.88% 82.91%}
 .p-yarn .ball{background-image:url(yarn-ball.svg)}
-.p-yarn .string{background-image:url(yarn-string.svg)}
+.p-yarn .string{background-image:url(yarn-string.svg);clip-path:inset(0 0 0 25.29%)}
 .p-yarn .ball{transform-origin:25.39% 79.20%}
 .p-yarn .arm{transform-origin:42.19% 71.09%}
 .p-yarn .ear.l{background-image:url(yarn-ear-left.svg);left:17.773%;top:15.430%;width:27.148%;height:22.266%}
