@@ -347,7 +347,7 @@ public class TabWidget extends AppWidgetProvider {
     static List<Object[]> schedRows(JSONObject store, LocalDate today) {
         List<Object[]> out = new ArrayList<>();
         JSONArray evs = store.optJSONArray("events");
-        if (evs == null) evs = new JSONArray();
+        if (evs == null || evs.length() == 0) return out;   // 일정이 하나도 없으면 '다가오는 일정이 없어요'
         for (int n = 0; n <= 45 && out.size() < 12; n++) {
             LocalDate d = today.plusDays(n);
             List<JSONObject> list = Rows.eventsOn(evs, d);

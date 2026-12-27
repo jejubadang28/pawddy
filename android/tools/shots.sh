@@ -19,7 +19,7 @@ tap() {
   done
   [ -f /tmp/ui.xml ] || { echo "dump failed $1"; return; }
   python3 - "$1" "${2:-0}" <<'PY'
-import re, sys, subprocess
+import re, sys, subprocess, html
 pat = re.compile(sys.argv[1], re.I)
 hold = int(sys.argv[2])
 xml = open('/tmp/ui.xml', encoding='utf-8').read()
@@ -27,6 +27,7 @@ for m in re.finditer(r'<node [^>]*>', xml):
     n = m.group(0)
     t = re.search(r' text="([^"]*)"', n); d = re.search(r'content-desc="([^"]*)"', n)
     label = (t.group(1) if t else '') or (d.group(1) if d else '')
+    label = html.unescape(label).replace('\u2060', '')   # 앱 글자의 '붙여 쓰기' 표시는 빼고 견줘요
     if label and pat.fullmatch(label.strip()):
         b = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', n)
         x = (int(b.group(1)) + int(b.group(3))) // 2; y = (int(b.group(2)) + int(b.group(4))) // 2
