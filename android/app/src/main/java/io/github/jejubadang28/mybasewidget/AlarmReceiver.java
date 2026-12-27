@@ -38,6 +38,10 @@ public class AlarmReceiver extends BroadcastReceiver {
             // 같은 알람의 미션을 푸는 중이면 처음으로 되돌리지 않고 그대로 이어 가요
             ring = false;
         }
+        if (ring && "ring".equals(mode) && Alarms.hasPending(c, id, "check")) {
+            // 방금 이 알람을 끄고 '깨어 있어요?'를 기다리는 중이면 새로 울리지 않아요(대답이 없으면 그쪽이 다시 울려요)
+            ring = false;
+        }
         if (ring && !Alarms.isTest(mode) && Alarms.sleptToday(c, id)) ring = false;   // 오늘은 그냥 잘래요
         if (ring && "ring".equals(mode)) {
             Alarms.clearPending(c, id);   // 다음 시각이 울리면 남은 다시 울림·깨어 있어요? 는 필요 없어요
