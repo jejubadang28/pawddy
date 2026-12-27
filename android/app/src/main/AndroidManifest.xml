@@ -97,6 +97,22 @@
             </intent-filter>
         </activity>
 
+        <!-- 사이트 알림을 앱 알림으로 띄워요(TWA 알림 위임). 12/27 앱으로 합칠 때 빠져서 메모 알림이 안 떴어요 -->
+        <service
+            android:name="com.google.androidbrowserhelper.trusted.DelegationService"
+            android:enabled="true"
+            android:exported="true">
+            <meta-data
+                android:name="android.support.customtabs.trusted.SMALL_ICON"
+                android:resource="@drawable/ic_stat_paw" />
+            <intent-filter>
+                <action android:name="android.support.customtabs.trusted.TRUSTED_WEB_ACTIVITY_SERVICE" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </service>
+        <!-- 안드로이드 13 이상: 사이트의 '알림 켜기'가 앱 알림 허락을 물을 수 있게 -->
+        <activity android:name="com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity" />
+
         <!-- 부가 기능: 내 위젯·알람·위젯 연결·새 버전. 사이트 메뉴의 '부가 기능', 아이콘 바로가기, '위젯 연결'이 여기로 와요 -->
         <activity
             android:name=".ExtrasActivity"
