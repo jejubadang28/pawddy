@@ -1507,3 +1507,6 @@ body { overflow-x: clip; }
 .apps .site { min-height: 0; padding: 6px 2px; gap: 3px; font-size: 12.5px; }
 .apps .site-ic { width: 32px; height: 32px; font-size: 13px; }
 .apps .site-ic svg { width: 17px; height: 17px; }
+/* 올리기 창: 공개하기 설명 (12/28) */
+.up-pub-hint { margin: -4px 0 8px 52px; font-size: 13px; line-height: 1.5; }
+label.switch[hidden] + .up-pub-hint { display: none; }

@@ -628,7 +628,8 @@
     </label>
     <input class="sr-only" type="file" id="up-input" multiple>
     <ul class="up-list" id="up-list"></ul>
-    <label class="switch" for="up-public"><input type="checkbox" id="up-public"><span class="track"></span><span>공개하기</span></label>
+    <label class="switch" for="up-public"><input type="checkbox" id="up-public" checked aria-describedby="up-pub-hint"><span class="track"></span><span>공개하기</span></label>
+    <p class="muted up-pub-hint" id="up-pub-hint">켜 두면 올리자마자 공개 자료실에 보여요. 끄면 나만 봐요.</p>
     <div class="center-actions"><button class="btn primary lg" type="button" id="up-go" disabled>올리기</button></div>
   </div>
 </div>

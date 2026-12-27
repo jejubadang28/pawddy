@@ -715,6 +715,16 @@
     });
   }
   loadDriveList();
+  /* 공개 자료실은 열어 둔 채로도 새로 올린 자료가 보이게: 1분마다, 그리고 다시 볼 때(15초 넘게 지났으면) 다시 받아요 */
+  if (page === 'share' && DRIVE) {
+    var shareAt = Date.now();
+    var shareAgain = function () {
+      if (document.visibilityState !== 'visible' || Date.now() - shareAt < 15000) return;
+      shareAt = Date.now(); loadDriveList();
+    };
+    document.addEventListener('visibilitychange', shareAgain);
+    setInterval(function () { if (Date.now() - shareAt >= 60000) shareAgain(); }, 15000);
+  }
 
   /* =========================================================
      창 열고 닫기 (올리기·공유)
@@ -755,7 +765,7 @@
     input.value = '';
     input.accept = mode === 'deck' ? '.html,.htm' : '';
     document.getElementById('up-title').textContent = mode === 'deck' ? '발표 올리기' : '파일 올리기';
-    document.getElementById('up-public').checked = false;
+    document.getElementById('up-public').checked = true;   // 올리면 바로 공개 자료실에(끄면 나만 보기)
     var pubSw = document.querySelector('label[for="up-public"]'); if (pubSw) pubSw.hidden = !OWNER;
     renderPicked();
     openModal(upModal, opener);
@@ -845,7 +855,7 @@
       if (kind === 'decks') renderDecks(); else renderFiles();
       updateCounts();
       closeModal(upModal);
-      var msg = okN ? (kind === 'decks' ? '발표 ' : '파일 ') + okN + '개를 드라이브에 올렸어요' : '올리지 못했어요';
+      var msg = okN ? (kind === 'decks' ? '발표 ' : '파일 ') + okN + '개를 올렸어요' + (isPublic ? ' · 공개 자료실에 바로 보여요' : OWNER ? ' · 나만 봐요' : ' · 주인이 공개하면 공개 자료실에 보여요') : '올리지 못했어요';
       if (failN) msg += ' · 못 올린 파일 ' + failN + '개';
       if (bigN) msg += ' · 30MB가 넘는 ' + bigN + '개는 드라이브 앱으로 MY BASE 폴더에 넣어 주세요';
       toast(msg, bigN || failN ? 6000 : 2400);
