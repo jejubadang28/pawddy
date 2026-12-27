@@ -152,7 +152,7 @@
     again.addEventListener('click', function () {
       again.hidden = true; btnBox.hidden = false; note.hidden = false;
       msgEl.textContent = '구글 계정으로 들어와요';
-      note.textContent = '처음이면 가입 신청이 돼요. 사이트 주인이 허락하면 들어올 수 있어요.';
+      note.textContent = '처음이면 주인이 허락해야 들어올 수 있어요.';
       try { google.accounts.id.disableAutoSelect(); } catch (e) {}
       draw();
     });
@@ -624,7 +624,7 @@
         var ids = Object.keys(fsel.picked), files = delFiles().filter(function (f) { return fsel.picked[f.id]; });
         if (!files.length) return;
         askChoice('파일 지우기', '고른 파일 ' + files.length + '개를 지울까요?', [{ label: files.length === delFiles().length ? '모두 지우기' : files.length + '개 지우기',
-          sub: '드라이브 휴지통으로 옮겨요. 30일 안에는 드라이브에서 되살릴 수 있어요', danger: true, run: function () {
+          sub: '드라이브 휴지통으로 옮겨요', danger: true, run: function () {
           var gone = [], fail = 0, i = 0;
           document.getElementById('fsel-del').disabled = true;
           (function next() {
@@ -855,7 +855,7 @@
       if (kind === 'decks') renderDecks(); else renderFiles();
       updateCounts();
       closeModal(upModal);
-      var msg = okN ? (kind === 'decks' ? '발표 ' : '파일 ') + okN + '개를 올렸어요' + (isPublic ? ' · 공개 자료실에 바로 보여요' : OWNER ? ' · 나만 봐요' : ' · 주인이 공개하면 공개 자료실에 보여요') : '올리지 못했어요';
+      var msg = okN ? (kind === 'decks' ? '발표 ' : '파일 ') + okN + '개를 올렸어요' : '올리지 못했어요';
       if (failN) msg += ' · 못 올린 파일 ' + failN + '개';
       if (bigN) msg += ' · 30MB가 넘는 ' + bigN + '개는 드라이브 앱으로 MY BASE 폴더에 넣어 주세요';
       toast(msg, bigN || failN ? 6000 : 2400);
@@ -1608,7 +1608,7 @@
   }
   function askChoice(title, desc, options) {
     var m = $('choice-modal');
-    $('ch-title').textContent = title; $('ch-desc').textContent = desc;
+    $('ch-title').textContent = title; $('ch-desc').textContent = desc || ''; $('ch-desc').hidden = !desc;
     var list = $('ch-list'); list.textContent = '';
     options.forEach(function (o) {
       var b = el('button'); b.type = 'button';
@@ -1816,7 +1816,7 @@
     else if (!('Notification' in window)) st.textContent = '이 브라우저는 알림을 지원하지 않아요. 아이폰이라면 사이트를 홈 화면에 추가한 뒤 그 아이콘으로 열어 주세요.';
     else if (Notification.permission === 'granted') { st.textContent = '알림이 켜져 있어요.'; test.hidden = false; }
     else if (Notification.permission === 'denied') st.textContent = '알림이 막혀 있어요. 브라우저나 폰 설정에서 이 사이트의 알림을 허용해 주세요.';
-    else { st.textContent = '알림을 켜면 일정 시간이 됐을 때 폰으로 알려 줘요.'; btn.hidden = false; }
+    else { st.textContent = ''; btn.hidden = false; }
     $('al-next').textContent = nextAlarmText();
   }
   if (alarmCard) {
@@ -3115,7 +3115,7 @@
         var k = String(q.word).toLowerCase(); if (seen[k]) return; seen[k] = 1; rows.push({ q: q, st: m.status });
       });
     });
-    if (!rows.length) { rv.appendChild(el('p', 'empty', '틀리거나 모른 단어가 여기에 모이고, 다음 날 퀴즈에 다시 나와요.')); return; }
+    if (!rows.length) { rv.appendChild(el('p', 'empty', '아직 모은 단어가 없어요.')); return; }
     var ul = el('ul', 'wlist');
     rows.forEach(function (x) {
       var li = el('li');
@@ -3332,10 +3332,9 @@
   function renderNotices() {
     var box = $('nt-list'); if (!box) return;
     var form = $('nt-form'); if (form) form.hidden = !OWNER;
-    $('nt-sub').textContent = OWNER ? '여기 올린 공지는 들어오는 사람 모두에게 보여요.' : '사이트 주인이 올린 알림이에요.';
     box.textContent = '';
     var list = noticeList(), seen = store.noticeSeen || 0;
-    if (!list.length) emptyMsg(box, OWNER ? '아직 공지가 없어요. 위에서 첫 공지를 올려 보세요.' : '아직 공지가 없어요.');
+    if (!list.length) emptyMsg(box, '아직 공지가 없어요.');
     list.forEach(function (n) {
       var art = el('article', 'nt-item' + ((n.at || 0) > seen ? ' unread' : '') + (n.pin ? ' pinned' : ''));
       var head = el('div', 'nt-head');
@@ -3765,7 +3764,7 @@
     box.textContent = '';
     $('dy-new').href = '#diary-' + ymd(new Date());
     var keys = Object.keys(diaryAll()).sort().reverse();
-    if (!keys.length) { box.appendChild(el('p', 'muted', '아직 쓴 일기가 없어요. 위에서 오늘 일기를 써 보세요.')); return; }
+    if (!keys.length) { box.appendChild(el('p', 'muted', '아직 쓴 일기가 없어요.')); return; }
     var groups = [];
     keys.forEach(function (k) {
       var m = k.slice(0, 7);
@@ -3994,7 +3993,7 @@
       $('pl-cheer-t').textContent = !left ? '오늘 다 했어요!' : left === 1 ? '하나만 더!' : left + '개 남았어요, 힘내요!';
     }
     var ul = $('pl-list'); ul.textContent = '';
-    if (!list.length) ul.appendChild(el('li', 'empty', '이 요일에 정한 공부가 없어요. 아래에서 더해 보세요.'));
+    if (!list.length) ul.appendChild(el('li', 'empty', '이 요일에 정한 공부가 없어요.'));
     list.forEach(function (it) { ul.appendChild(planRow(it, k, function () { renderPlan(); renderHomePlan(); }, true)); });
     // 이번 주 합계
     var total = 0, done = 0, mins = 0;
@@ -4272,7 +4271,6 @@
         row.appendChild(b);
       });
       res.appendChild(row);
-      res.appendChild(el('p', 'muted bk-ask', '더 자세한 첨삭은 Claude 채팅에서 "서술형 점검해줘"라고 하면 받아요.'));
     }
     go.addEventListener('click', function () {
       var text = ta.value.replace(/\s+/g, ' ').trim();
@@ -4581,7 +4579,6 @@
     }
     if (t.lead) card.appendChild(el('p', 'bk-lead', t.lead));
     card.appendChild(el('p', 'bk-stem', t.q || ''));
-    card.appendChild(el('p', 'bk-tap', '모르는 단어를 누르면 뜻과 문장이 나와요. 저장하면 문장째 모아 둬요.'));
     var pass = bkPassage(t); card.appendChild(pass);
     pass.addEventListener('click', function (ev) {
       var n = ev.target.closest && ev.target.closest('.pw'); if (!n || !pass.contains(n)) return;
@@ -4694,7 +4691,6 @@
       box.appendChild(bkStartBtn('처음부터 다시 보기', function () { bkGo(0); }, 'text-btn'));
     } else box.appendChild(bkStartBtn(s.done ? '이어서 풀기' : '풀기 시작', function () { bkGo(Math.min(first, seq.length - 1)); }));
     if (!bkCur.text) box.appendChild(el('p', 'muted center bk-wait', bkCur.loading ? '지문을 준비하는 중…' : '지문 글을 열지 못해서 사진으로 보여 줘요.'));
-    box.appendChild(el('p', 'muted center bk-how', '한 문제씩 화면이 넘어가요. 지문 속 모르는 단어를 누르면 문장째 저장돼요.'));
     var lk2 = el('div', 'quiet-row'); lk2.appendChild(bkWordsLink()); box.appendChild(lk2);
   }
   function bkRenderDone() {
@@ -4731,8 +4727,7 @@
       try { localStorage.setItem('mb-bk-more:' + r.date, String(shown + 1)); } catch (e) {}
       bkGo(at);
     }, wi >= 0 ? 'outline' : 'primary lg'));
-    else if (extra.length) acts.appendChild(el('p', 'muted center', '오늘 준비된 문제를 다 열었어요. 내일 아침에 이어서 나와요.'));
-    if (!allSelf && right < tried) acts.appendChild(el('p', 'muted center', '틀린 문제는 일요일에 다시 나와요.'));
+    else if (extra.length) acts.appendChild(el('p', 'muted center', '오늘 문제를 다 열었어요.'));
     var lk = el('div', 'quiet-row');
     lk.appendChild(bkStartBtn('문제 다시 보기', function () { bkGo(0); }, 'text-btn'));
     lk.appendChild(bkWordsLink());
@@ -5153,7 +5148,7 @@
     var moreBtn = document.getElementById('items-more');
     var showAll = false, SHOW = 3;
     var items = [];
-    var clearBtn = document.getElementById('items-clear'), itemsHint = document.getElementById('items-hint');
+    var clearBtn = document.getElementById('items-clear');
     // 예전에 따로 있던 메모와 할 일을 한 목록으로 합쳐요. 체크한 메모는 지울 때까지 줄을 그어 남겨요.
     function loadItems() {
       var list = Array.isArray(store.todos) ? store.todos : [];
@@ -5238,7 +5233,6 @@
       moreBtn.hidden = extra <= 0;
       moreBtn.textContent = showAll ? '접기' : extra + '개 더 보기';
       if (clearBtn) clearBtn.hidden = !items.length;
-      if (itemsHint) itemsHint.hidden = !items.length;
       renderGreet();
     }
     if (clearBtn) clearBtn.addEventListener('click', function () {
@@ -5246,7 +5240,7 @@
       var opts = [];
       if (done.length && done.length < items.length) opts.push({ label: '체크한 메모만 지우기', sub: done.length + '개', danger: true, run: function () { removeItems(done, '체크한 메모 ' + done.length + '개를 지웠어요'); } });
       opts.push({ label: '메모 모두 지우기', sub: items.length + '개 모두', danger: true, run: function () { removeItems(items.slice(), '메모 ' + items.length + '개를 모두 지웠어요'); } });
-      askChoice('메모 지우기', '지운 뒤 잠깐 동안은 되돌릴 수 있어요.', opts);
+      askChoice('메모 지우기', '', opts);
     });
     capForm.addEventListener('submit', function (e) {
       e.preventDefault();

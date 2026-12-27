@@ -296,7 +296,6 @@ svg { flex: none; }
 .hm-top { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-bottom: 6px; }
 .hm-top .card-h { margin-bottom: 0; }
 #items-clear { flex: none; min-height: 36px; margin-right: -8px; padding: 0 8px; font-size: 13px; }
-.items-hint { margin: 4px 4px 0; font-size: 12px; line-height: 1.5; color: var(--muted); word-break: keep-all; }
 #items-more { margin-top: 2px; font-size: 14px; }
 .paw-track { display: flex; flex-wrap: wrap; gap: 4px; margin: 2px 4px 4px; }
 .paw-track i { width: 22px; height: 22px; background: url(podi/paw.png) no-repeat center / contain; }
@@ -1159,7 +1158,6 @@ body.is-guest:not(.can-upload) [data-upload], body.is-guest #inbox-open, body.is
 .dy-emoji { font-size: 22px; line-height: 1.15; }
 .dy-mood-l { font-size: 12px; line-height: 1.3; text-align: center; word-break: keep-all; }
 .dy-text { width: 100%; resize: vertical; min-height: 220px; font-size: 16px; line-height: 1.8; }
-.dy-food-hint { font-size: 13px; margin: 0 0 10px; }
 .dy-meal { border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; margin-bottom: 10px; }
 .dy-meal-l { display: block; font-size: 15px; font-weight: 700; margin-bottom: 8px; }
 .dy-meal-t { width: 100%; resize: vertical; min-height: 84px; font-size: 15px; line-height: 1.7; }
@@ -1245,7 +1243,6 @@ body.no-plan [data-nav="plan"], body.no-plan a[href="#plan"], body.no-plan #home
 /* 학교 정하기 (캘린더) */
 .tt-school-row { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; margin: 6px 0 0; font-size: 14px; color: var(--muted); }
 .day-school { margin: 6px 0 0; }
-.sc-help { margin: 0 0 10px; font-size: 14px; }
 .sc-find { display: flex; gap: 8px; }
 .sc-find .field { flex: 1; min-width: 0; }
 .sc-list { list-style: none; margin: 10px 0 0; padding: 0; max-height: 40vh; overflow: auto; display: grid; gap: 6px; }
@@ -1271,7 +1268,6 @@ body.no-plan [data-nav="plan"], body.no-plan a[href="#plan"], body.no-plan #home
 .bk-checks .no .mk { color: #D93025; }
 .bk-model { border-left: 3px solid var(--accent); padding: 4px 0 4px 12px; margin: 6px 0 10px; }
 .bk-model-en { margin: 2px 0 4px; font-size: 15.5px; line-height: 1.55; }
-.bk-ask { margin: 10px 0 0; font-size: 13px; }
 .bk-extra .bk-bonus { margin-top: 14px; }
 
 .ac-warn { margin: 0 0 12px; padding: 10px 12px; border-radius: 12px; background: #FFF4E5; color: #8A4B00; font-size: 13.5px; line-height: 1.5; }
@@ -1297,7 +1293,6 @@ body { overflow-x: clip; }
 .bk-solve { display: flex; flex-direction: column; gap: 14px; animation: view-in .25s ease-out; }
 .bk-lead { font-size: 13px; color: var(--muted); }
 .bk-stem { font-size: 16px; font-weight: 600; line-height: 1.55; }
-.bk-tap { font-size: 13px; color: var(--muted); }
 .bk-pass { display: flex; flex-direction: column; gap: 14px; }
 .bk-pass p { font-size: 18px; line-height: 1.8; overflow-wrap: break-word; }
 .bk-ul { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 5px; }
@@ -1507,6 +1502,3 @@ body { overflow-x: clip; }
 .apps .site { min-height: 0; padding: 6px 2px; gap: 3px; font-size: 12.5px; }
 .apps .site-ic { width: 32px; height: 32px; font-size: 13px; }
 .apps .site-ic svg { width: 17px; height: 17px; }
-/* 올리기 창: 공개하기 설명 (12/28) */
-.up-pub-hint { margin: -4px 0 8px 52px; font-size: 13px; line-height: 1.5; }
-label.switch[hidden] + .up-pub-hint { display: none; }

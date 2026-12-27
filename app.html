@@ -24,7 +24,7 @@
     <p class="auth-sub">포디랑 같이 쓰는 나의 아지트</p>
     <p class="auth-msg" id="auth-msg" aria-live="polite">구글 계정으로 들어와요</p>
     <div class="auth-google" id="auth-google"></div>
-    <p class="auth-note" id="auth-note">처음이면 가입 신청이 돼요. 사이트 주인이 허락하면 들어올 수 있어요.</p>
+    <p class="auth-note" id="auth-note">처음이면 주인이 허락해야 들어올 수 있어요.</p>
     <button class="text-btn" type="button" id="auth-again" hidden>다시 로그인하기</button>
     <a class="auth-public" href="share.html">로그인 없이 공개 자료실 보기</a>
   </div>
@@ -123,7 +123,6 @@
             <button class="text-btn small danger" type="button" id="items-clear" hidden>다 지우기</button>
           </div>
           <ul class="items" id="items" aria-label="할 일과 메모"></ul>
-          <p class="items-hint" id="items-hint" hidden>누르면 체크, 꾹 누르면 지워요</p>
           <button class="text-btn" type="button" id="items-more" hidden></button>
         </section>
       </div>
@@ -260,7 +259,6 @@
   <section class="view narrow" data-view="drill" data-title="반복 테스트" aria-labelledby="dr-h" hidden>
     <div class="page-head">
       <h1 id="dr-h">반복 테스트</h1>
-      <p class="muted">10문제씩 섞어서 나와요. 할 때마다 순서와 보기가 바뀌어요.</p>
     </div>
     <div id="dr-box"></div>
   </section>
@@ -269,7 +267,6 @@
   <section class="view narrow" data-view="roots" data-title="단어 조각" aria-labelledby="rt-h" hidden>
     <div class="page-head">
       <h1 id="rt-h">단어 조각</h1>
-      <p class="muted">조각으로 나누면 처음 보는 단어도 뜻이 보여요.</p>
     </div>
     <div class="seg" role="group" aria-label="조각 종류" hidden>
       <button type="button" data-track="en" aria-pressed="true">영어 어근</button>
@@ -283,7 +280,6 @@
     <div class="page-head">
       <p class="kicker" id="ts-date"></p>
       <h1 id="ts-h">주간 점검</h1>
-      <p class="muted">사전이나 앞 글을 보지 말고 풀어 주세요.</p>
       <p class="score" id="ts-score" aria-live="polite"></p>
     </div>
     <div id="ts-box"></div>
@@ -383,7 +379,6 @@
         <div class="alarm-panel">
           <p id="al-state" aria-live="polite"></p>
           <p class="muted" id="al-next"></p>
-          <p class="muted">알림이 켜져 있으면 남은 메모와 오늘 일정이 알림창에 늘 떠 있어요.</p>
           <div class="center-actions tight">
             <button class="btn primary" type="button" id="al-enable" hidden>알림 켜기</button>
             <button class="btn outline" type="button" id="al-test" hidden>알림 시험하기</button>
@@ -408,7 +403,7 @@
         <div class="fgroup"><label class="lbl" for="ef-start">시작</label><input class="field" id="ef-start" type="time"></div>
         <div class="fgroup"><label class="lbl" for="ef-end">끝</label><input class="field" id="ef-end" type="time"></div>
       </div>
-      <fieldset class="fgroup" id="g-alarm"><legend class="lbl">알림 <small class="muted">여러 개 고를 수 있어요</small></legend><div class="chips" id="ef-alarms"></div><p class="muted small" id="ef-alarm-none">알림 없음</p></fieldset>
+      <fieldset class="fgroup" id="g-alarm"><legend class="lbl">알림</legend><div class="chips" id="ef-alarms"></div><p class="muted small" id="ef-alarm-none">알림 없음</p></fieldset>
       <div class="fgroup"><label class="lbl" for="ef-repeat">반복</label>
         <select class="field" id="ef-repeat"><option value="none">반복 안 함</option><option value="daily">매일</option><option value="weekly">매주</option><option value="monthly">매달</option><option value="yearly">매년</option></select>
       </div>
@@ -469,7 +464,6 @@
   <section class="view narrow" data-view="notices" data-title="공지" aria-labelledby="nt-h" hidden>
     <div class="page-head">
       <h1 id="nt-h">공지</h1>
-      <p class="muted" id="nt-sub">사이트 주인이 올린 알림이에요.</p>
     </div>
     <form class="nt-form" id="nt-form" hidden autocomplete="off">
       <label class="sr-only" for="nt-title">공지 제목</label>
@@ -490,7 +484,6 @@
     <div class="page-head dy-head">
       <div>
         <h1 id="dy-h">다이어리</h1>
-        <p class="muted">나만 볼 수 있어요</p>
       </div>
       <div class="seg sm dy-mode" role="group" aria-label="보기 방식">
         <button type="button" id="dy-m-cal" aria-pressed="true">달력</button>
@@ -537,7 +530,6 @@
       <textarea class="field dy-text" id="dy-text" rows="10" placeholder="오늘 있었던 일, 느낀 점, 내일 하고 싶은 것"></textarea>
     </div>
     <div id="dy-p-food" role="tabpanel" aria-labelledby="dy-t-food" hidden>
-      <p class="muted dy-food-hint">아침·점심·저녁·기타마다 무엇을 먹었는지, 언제·어디서·누구와·왜 그렇게 먹었는지 한 칸에 다 적어요.</p>
       <div class="dy-meal">
         <label class="dy-meal-l" for="dy-meal-b">아침</label>
         <textarea class="field dy-meal-t" id="dy-meal-b" rows="3" data-meal="b" placeholder="무엇을, 언제·어디서·누구와·왜 그렇게 먹었는지"></textarea>
@@ -556,13 +548,11 @@
       </div>
     </div>
     <div id="dy-p-ai" role="tabpanel" aria-labelledby="dy-t-ai" hidden>
-      <p class="muted dy-food-hint">그날 AI와 나눈 대화를 요약해서 붙여 넣어요. 여러 개면 하나씩 더해요. 첫 줄이 제목이 돼요.</p>
       <div id="dy-ai-list"></div>
       <button type="button" class="dy-new dy-add" id="dy-ai-add">대화 기록 더하기</button>
     </div>
     <!-- 개발일지: 주인만 (book/devlog.bin 을 문제집과 같은 열쇠로 풀어요) -->
     <div id="dy-p-dev" role="tabpanel" aria-labelledby="dy-t-dev" hidden>
-      <p class="muted dy-food-hint">이날 만든 것 · 나만 봐요</p>
       <div id="dv-day"></div>
       <label class="dv-memo-l" for="dy-dev">내 메모</label>
       <textarea class="field dy-meal-t" id="dy-dev" rows="4" placeholder="만들면서 막힌 것, 새로 알게 된 것, 다음에 할 것"></textarea>
@@ -579,7 +569,6 @@
   <section class="view narrow" data-view="plan" data-title="학습 플랜" aria-labelledby="pl-h" hidden>
     <div class="page-head">
       <h1 id="pl-h">학습 플랜</h1>
-      <p class="muted">요일마다 할 공부를 정해 두면 홈과 위젯에 오늘 할 것이 나와요.</p>
     </div>
     <div class="pl-week" id="pl-week" role="tablist" aria-label="요일"></div>
     <div class="pl-cheer" id="pl-cheer" hidden>
@@ -605,7 +594,6 @@
   <section class="view narrow" data-view="accounts" data-title="계정 관리" aria-labelledby="ac-h" hidden>
     <div class="page-head">
       <h1 id="ac-h">계정 관리</h1>
-      <p class="muted">친구가 처음 구글로 로그인하면 가입 신청이 와요. 허락하고, 그 친구에게 보여 줄 메뉴를 골라 주세요. 메모와 일정은 계정마다 따로 저장돼요.</p>
     </div>
     <div class="ac-list" id="ac-list"></div>
   </section>
@@ -628,8 +616,7 @@
     </label>
     <input class="sr-only" type="file" id="up-input" multiple>
     <ul class="up-list" id="up-list"></ul>
-    <label class="switch" for="up-public"><input type="checkbox" id="up-public" checked aria-describedby="up-pub-hint"><span class="track"></span><span>공개하기</span></label>
-    <p class="muted up-pub-hint" id="up-pub-hint">켜 두면 올리자마자 공개 자료실에 보여요. 끄면 나만 봐요.</p>
+    <label class="switch" for="up-public"><input type="checkbox" id="up-public" checked><span class="track"></span><span>공개하기</span></label>
     <div class="center-actions"><button class="btn primary lg" type="button" id="up-go" disabled>올리기</button></div>
   </div>
 </div>
@@ -638,7 +625,6 @@
 <div class="modal" id="school-modal" role="dialog" aria-modal="true" aria-labelledby="sc-title" hidden>
   <div class="modal-card">
     <div class="m-head"><h2 id="sc-title">학교 정하기</h2><button class="icon-btn" type="button" data-close aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <p class="muted sc-help">학교 이름으로 찾아 고르고, 학년과 반을 고르면 그 반 시간표가 나와요 (나이스 자료).</p>
     <form class="sc-find" id="sc-form"><label class="sr-only" for="sc-q">학교 이름</label><input class="field" id="sc-q" type="search" placeholder="예: 불당중" autocomplete="off" data-autofocus><button class="btn primary" type="submit">찾기</button></form>
     <ul class="sc-list" id="sc-list"></ul>
     <div class="sc-pick" id="sc-pick" hidden>
@@ -698,7 +684,7 @@
 <div class="modal" id="inbox-modal" role="dialog" aria-modal="true" aria-labelledby="ib-title" hidden>
   <div class="modal-card">
     <div class="m-head"><h2 id="ib-title">파일 받기 링크</h2><button class="icon-btn" type="button" data-close aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <p class="muted" id="ib-desc">이 링크를 받은 사람은 로그인 없이 파일을 보낼 수 있어요. 받은 파일은 자료실 맨 위에 '받음'으로 떠요.</p>
+    <p class="muted" id="ib-desc">로그인 없이 파일을 보낼 수 있는 링크예요.</p>
     <label class="switch" for="ib-public"><input type="checkbox" id="ib-public" checked><span class="track"></span><span>보내는 사람이 공개로 보낼 수 있게</span></label>
     <p class="sh-state" id="ib-state" aria-live="polite"></p>
     <div class="link-row">
