@@ -1379,6 +1379,11 @@ body { overflow-x: clip; }
 .app[href="#plan"] .app-ic { background: #E3F0E4; color: #2F6B3C; }
 .app[href="#diary"] .app-ic { background: #FBE3DF; color: #9A3F39; }
 .app[href="#files"] .app-ic, .app[href="#slides"] .app-ic { background: var(--soft); color: var(--ink2); }
+/* 앱으로 열었을 때만: 부가 기능(위젯·알람) 넓은 칸 */
+.app.app-extras { grid-column: 1 / -1; flex-direction: row; justify-content: flex-start; gap: 12px; margin-top: 4px; padding: 12px 16px; background: var(--tint); }
+.app.app-extras .app-ic { width: 44px; height: 44px; border-radius: 14px; background: var(--surface); color: var(--link); flex: none; }
+.app-extras-t { display: flex; flex-direction: column; font-weight: 700; line-height: 1.35; }
+.app-extras-t small { font-size: 13px; font-weight: 400; color: var(--ink2); }
 :root[data-mode="night"] .app[href="#reading"] .app-ic { background: rgba(240, 196, 92, .16); color: #F0C878; }
 :root[data-mode="night"] .app[href="#calendar"] .app-ic { background: rgba(169, 195, 227, .16); color: #A9C3E3; }
 :root[data-mode="night"] .app[href="#plan"] .app-ic { background: rgba(156, 203, 164, .16); color: #9CCBA4; }

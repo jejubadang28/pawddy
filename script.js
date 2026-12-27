@@ -10,6 +10,22 @@
   var DAYS = ['일', '월', '화', '수', '목', '금', '토'];
   var KIND = { exam: '시험', task: '과제', event: '일정' };
 
+  /* Pawddy 앱(안드로이드, Trusted Web Activity)으로 열었는지: 앱은 주소에 src=twa 를 붙이고 처음 한 번 referrer 가 android-app:// 예요.
+     이 탭이 살아 있는 동안 기억해요(sessionStorage). connect=widget 이면 위젯 연결을 바로 시작해요. */
+  var IN_APP = false, WANT_CONNECT = false;
+  try {
+    var qs0 = new URLSearchParams(location.search);
+    if (qs0.get('src') === 'twa' || /^android-app:\/\/io\.github\.jejubadang28\.mybasewidget/.test(document.referrer)) sessionStorage.setItem('pawddy-app', '1');
+    IN_APP = sessionStorage.getItem('pawddy-app') === '1';
+    WANT_CONNECT = IN_APP && qs0.get('connect') === 'widget';
+    if (qs0.has('src') || qs0.has('connect')) {
+      qs0.delete('src'); qs0.delete('connect');
+      var q0 = qs0.toString();
+      history.replaceState(history.state, '', location.pathname + (q0 ? '?' + q0 : '') + location.hash);
+    }
+  } catch (e) {}
+  if (IN_APP) root.classList.add('in-app');
+
   /* ---------- 작은 도구 ---------- */
   function el(tag, cls, text) {
     var n = document.createElement(tag);
@@ -4933,6 +4949,7 @@
     }
     wl.hidden = false;
     var busy = false;
+    if (WANT_CONNECT) setTimeout(function () { wl.click(); }, 800);   // 앱의 부가 기능 → 연결하기
     wl.addEventListener('click', function (e) {
       e.preventDefault();
       if (!AUTH) {
@@ -4953,6 +4970,12 @@
         toast(/모르는 요청/.test(String(err && err.message)) ? '드라이브 코드를 새로 붙여 넣고 새 버전으로 배포해야 위젯을 연결할 수 있어요' : '위젯 열쇠를 받지 못했어요: ' + err.message, 5000);
       }).then(function () { busy = false; });
     });
+  })();
+
+  /* 앱으로 열었을 때만 사이트 메뉴(점 9개)에 '부가 기능' */
+  (function () {
+    var t = document.getElementById('extras-tile');
+    if (t && IN_APP) t.hidden = false;
   })();
 
   /* 알림창: 남은 오늘의 단어와 오늘의 문제를 메모처럼 띄워요. 다 보거나 다 풀면 사라져요. */
