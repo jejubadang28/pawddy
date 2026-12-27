@@ -10,8 +10,14 @@ shot() { sleep "${2:-4}"; adb exec-out screencap -p > "shots/$1.png"; }
 down() { adb shell input swipe 540 1700 540 500 400; }
 # 화면에서 글자로 단추를 찾아 눌러요 (보기: tap "Add to home screen|Add|추가"). 둘째 값을 주면 그만큼(ms) 꾹 눌러요
 tap() {
-  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
-  adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1
+  rm -f /tmp/ui.xml
+  for _ in 1 2 3; do
+    adb shell rm -f /sdcard/ui.xml
+    adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+    adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1 && break
+    sleep 1
+  done
+  [ -f /tmp/ui.xml ] || { echo "dump failed $1"; return; }
   python3 - "$1" "${2:-0}" <<'PY'
 import re, sys, subprocess
 pat = re.compile(sys.argv[1], re.I)
