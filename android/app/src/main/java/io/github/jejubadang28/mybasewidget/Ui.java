@@ -52,13 +52,18 @@ final class Ui {
 
     static TextView text(Context c, CharSequence s, float sp, int color, boolean bold) {
         TextView t = new TextView(c);
-        t.setText(s);
+        t.setText(s instanceof String ? words((String) s) : s);
         t.setTextSize(sp);
         t.setTextColor(color);
         if (bold) t.setTypeface(Typeface.DEFAULT_BOLD);
         t.setLineSpacing(0, 1.25f);
         keepWords(t);
         return t;
+    }
+
+    /** 한글 글자 사이에 '붙여 쓰기' 표시(보이지 않는 U+2060)를 넣어, 줄이 낱말 중간에서 끊기지 않게 해요 (사이트의 word-break: keep-all) */
+    static String words(String s) {
+        return s == null ? null : s.replaceAll("(?<=[가-힣])(?=[가-힣])", "\u2060");
     }
 
     /** 우리말을 낱말(어절) 단위로 줄바꿈해요 (안드로이드 13 이상, 사이트의 word-break: keep-all 과 같아요) */

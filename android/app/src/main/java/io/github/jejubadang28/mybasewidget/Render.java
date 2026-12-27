@@ -35,6 +35,7 @@ final class Render {
     private static final int[] SLOT = {R.id.s0, R.id.s1, R.id.s2, R.id.s3, R.id.s4, R.id.s5, R.id.s6, R.id.s7, R.id.s8, R.id.s9, R.id.s10, R.id.s11, R.id.s12, R.id.s13, R.id.s14, R.id.s15};
     private static final int[] SLOT_T = {R.id.st0, R.id.st1, R.id.st2, R.id.st3, R.id.st4, R.id.st5, R.id.st6, R.id.st7, R.id.st8, R.id.st9, R.id.st10, R.id.st11, R.id.st12, R.id.st13, R.id.st14, R.id.st15};
     private static final int[] SLOT_L = {R.id.sl0, R.id.sl1, R.id.sl2, R.id.sl3, R.id.sl4, R.id.sl5, R.id.sl6, R.id.sl7, R.id.sl8, R.id.sl9, R.id.sl10, R.id.sl11, R.id.sl12, R.id.sl13, R.id.sl14, R.id.sl15};
+    private static final int[] SLOT_P = {R.id.sp0, R.id.sp1, R.id.sp2, R.id.sp3, R.id.sp4, R.id.sp5, R.id.sp6, R.id.sp7, R.id.sp8, R.id.sp9, R.id.sp10, R.id.sp11, R.id.sp12, R.id.sp13, R.id.sp14, R.id.sp15};
     private static final int[] COL = {R.id.colL, R.id.colR};
     private static final int PER_COL = 8;
     private static final int[] BG = {R.drawable.bg_r0, R.drawable.bg_r1, R.drawable.bg_r2};
@@ -264,7 +265,16 @@ final class Render {
         else textColor(v, title, cfg.titleColor(cfg.tone == 3), cfg.titleColor(cfg.tone == 3), isNight);
         if (pn.ko) v.setOnClickPendingIntent(title, koNext(c, 40));
         else v.setOnClickPendingIntent(title, open(c, pn.hash, 30 + slot));
-        if (inline() || preview) {
+        if (preview) {
+            // 앱 화면 안(위젯 꾸미기)에서는 목록(setRemoteAdapter)을 못 써서 줄을 바로 넣어요
+            v.setViewVisibility(list, View.GONE);
+            int sp = SLOT_P[slot];
+            v.setViewVisibility(sp, View.VISIBLE);
+            v.removeAllViews(sp);
+            for (int k = 0; k < Math.min(6, pn.rows.size()); k++) v.addView(sp, item(c, pn.rows.get(k), cfg));
+            return;
+        }
+        if (inline()) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 RemoteViews.RemoteCollectionItems.Builder b = new RemoteViews.RemoteCollectionItems.Builder()
                         .setHasStableIds(false).setViewTypeCount(1);

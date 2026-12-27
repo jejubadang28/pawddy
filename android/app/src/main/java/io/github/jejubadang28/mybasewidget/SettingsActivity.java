@@ -377,7 +377,7 @@ public class SettingsActivity extends Activity {
 
     private TextView text(String s, float sp, int color) {
         TextView t = new TextView(this);
-        t.setText(s);
+        t.setText(Ui.words(s));
         t.setTextSize(sp);
         t.setTextColor(color);
         t.setLineSpacing(0, 1.2f);

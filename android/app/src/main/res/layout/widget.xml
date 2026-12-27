@@ -127,6 +127,15 @@
                         android:divider="@android:color/transparent"
                         android:dividerHeight="1dp"
                         android:scrollbars="vertical" />
+
+                    <!-- 위젯 꾸미기 미리보기에서만: 목록 대신 줄을 바로 넣어요 -->
+                    <LinearLayout
+                        android:id="@+id/sp0"
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical"
+                        android:visibility="gone" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -162,6 +171,15 @@
                         android:divider="@android:color/transparent"
                         android:dividerHeight="1dp"
                         android:scrollbars="vertical" />
+
+                    <!-- 위젯 꾸미기 미리보기에서만: 목록 대신 줄을 바로 넣어요 -->
+                    <LinearLayout
+                        android:id="@+id/sp1"
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical"
+                        android:visibility="gone" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -197,6 +215,15 @@
                         android:divider="@android:color/transparent"
                         android:dividerHeight="1dp"
                         android:scrollbars="vertical" />
+
+                    <!-- 위젯 꾸미기 미리보기에서만: 목록 대신 줄을 바로 넣어요 -->
+                    <LinearLayout
+                        android:id="@+id/sp2"
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical"
+                        android:visibility="gone" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -232,6 +259,15 @@
                         android:divider="@android:color/transparent"
                         android:dividerHeight="1dp"
                         android:scrollbars="vertical" />
+
+                    <!-- 위젯 꾸미기 미리보기에서만: 목록 대신 줄을 바로 넣어요 -->
+                    <LinearLayout
+                        android:id="@+id/sp3"
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical"
+                        android:visibility="gone" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -267,6 +303,15 @@
                         android:divider="@android:color/transparent"
                         android:dividerHeight="1dp"
                         android:scrollbars="vertical" />
+
+                    <!-- 위젯 꾸미기 미리보기에서만: 목록 대신 줄을 바로 넣어요 -->
+                    <LinearLayout
+                        android:id="@+id/sp4"
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical"
+                        android:visibility="gone" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -302,6 +347,15 @@
                         android:divider="@android:color/transparent"
                         android:dividerHeight="1dp"
                         android:scrollbars="vertical" />
+
+                    <!-- 위젯 꾸미기 미리보기에서만: 목록 대신 줄을 바로 넣어요 -->
+                    <LinearLayout
+                        android:id="@+id/sp5"
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical"
+                        android:visibility="gone" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -337,6 +391,15 @@
                         android:divider="@android:color/transparent"
                         android:dividerHeight="1dp"
                         android:scrollbars="vertical" />
+
+                    <!-- 위젯 꾸미기 미리보기에서만: 목록 대신 줄을 바로 넣어요 -->
+                    <LinearLayout
+                        android:id="@+id/sp6"
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical"
+                        android:visibility="gone" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -372,6 +435,15 @@
                         android:divider="@android:color/transparent"
                         android:dividerHeight="1dp"
                         android:scrollbars="vertical" />
+
+                    <!-- 위젯 꾸미기 미리보기에서만: 목록 대신 줄을 바로 넣어요 -->
+                    <LinearLayout
+                        android:id="@+id/sp7"
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical"
+                        android:visibility="gone" />
                 </LinearLayout>
             </LinearLayout>
 
@@ -415,6 +487,15 @@
                         android:divider="@android:color/transparent"
                         android:dividerHeight="1dp"
                         android:scrollbars="vertical" />
+
+                    <!-- 위젯 꾸미기 미리보기에서만: 목록 대신 줄을 바로 넣어요 -->
+                    <LinearLayout
+                        android:id="@+id/sp8"
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical"
+                        android:visibility="gone" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -450,6 +531,15 @@
                         android:divider="@android:color/transparent"
                         android:dividerHeight="1dp"
                         android:scrollbars="vertical" />
+
+                    <!-- 위젯 꾸미기 미리보기에서만: 목록 대신 줄을 바로 넣어요 -->
+                    <LinearLayout
+                        android:id="@+id/sp9"
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical"
+                        android:visibility="gone" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -485,6 +575,15 @@
                         android:divider="@android:color/transparent"
                         android:dividerHeight="1dp"
                         android:scrollbars="vertical" />
+
+                    <!-- 위젯 꾸미기 미리보기에서만: 목록 대신 줄을 바로 넣어요 -->
+                    <LinearLayout
+                        android:id="@+id/sp10"
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical"
+                        android:visibility="gone" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -520,6 +619,15 @@
                         android:divider="@android:color/transparent"
                         android:dividerHeight="1dp"
                         android:scrollbars="vertical" />
+
+                    <!-- 위젯 꾸미기 미리보기에서만: 목록 대신 줄을 바로 넣어요 -->
+                    <LinearLayout
+                        android:id="@+id/sp11"
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical"
+                        android:visibility="gone" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -555,6 +663,15 @@
                         android:divider="@android:color/transparent"
                         android:dividerHeight="1dp"
                         android:scrollbars="vertical" />
+
+                    <!-- 위젯 꾸미기 미리보기에서만: 목록 대신 줄을 바로 넣어요 -->
+                    <LinearLayout
+                        android:id="@+id/sp12"
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical"
+                        android:visibility="gone" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -590,6 +707,15 @@
                         android:divider="@android:color/transparent"
                         android:dividerHeight="1dp"
                         android:scrollbars="vertical" />
+
+                    <!-- 위젯 꾸미기 미리보기에서만: 목록 대신 줄을 바로 넣어요 -->
+                    <LinearLayout
+                        android:id="@+id/sp13"
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical"
+                        android:visibility="gone" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -625,6 +751,15 @@
                         android:divider="@android:color/transparent"
                         android:dividerHeight="1dp"
                         android:scrollbars="vertical" />
+
+                    <!-- 위젯 꾸미기 미리보기에서만: 목록 대신 줄을 바로 넣어요 -->
+                    <LinearLayout
+                        android:id="@+id/sp14"
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical"
+                        android:visibility="gone" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -660,6 +795,15 @@
                         android:divider="@android:color/transparent"
                         android:dividerHeight="1dp"
                         android:scrollbars="vertical" />
+
+                    <!-- 위젯 꾸미기 미리보기에서만: 목록 대신 줄을 바로 넣어요 -->
+                    <LinearLayout
+                        android:id="@+id/sp15"
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical"
+                        android:visibility="gone" />
                 </LinearLayout>
             </LinearLayout>
 
