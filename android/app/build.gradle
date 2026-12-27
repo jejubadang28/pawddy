@@ -48,5 +48,5 @@ android {
 
 dependencies {
     // 앱 아이콘을 누르면 Pawddy 사이트를 크롬 엔진으로 꽉 찬 화면에 띄워요 (Trusted Web Activity)
-    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.6.2'
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0'
 }
