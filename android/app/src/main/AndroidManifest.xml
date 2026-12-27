@@ -20,12 +20,15 @@
     <!-- 걸음 수 미션 -->
     <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
 
-    <!-- 설치된 MY BASE 앱(크롬이 만든 WebAPK)을 찾아서 바로 열려고 필요해요 -->
+    <!-- Pawddy 사이트를 앱처럼 띄워 줄 브라우저(크롬 등)를 찾을 때 필요해요 -->
     <queries>
+        <intent>
+            <action android:name="android.support.customtabs.action.CustomTabsService" />
+        </intent>
         <intent>
             <action android:name="android.intent.action.VIEW" />
             <category android:name="android.intent.category.BROWSABLE" />
-            <data android:scheme="https" android:host="jejubadang28.github.io" />
+            <data android:scheme="https" />
         </intent>
     </queries>
 
@@ -34,24 +37,103 @@
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:supportsRtl="true"
-        android:theme="@android:style/Theme.Material.Light.DarkActionBar">
+        android:theme="@style/Theme.Pawddy">
 
+        <meta-data
+            android:name="asset_statements"
+            android:resource="@string/asset_statements" />
+
+        <!-- 앱 아이콘: Pawddy 사이트를 크롬 엔진으로 꽉 찬 화면에 띄워요(Trusted Web Activity).
+             구글 로그인이 그대로 되고, 주소 줄은 jejubadang28.github.io/.well-known/assetlinks.json 이 있으면 숨어요. -->
         <activity
             android:name=".MainActivity"
             android:exported="true"
-            android:launchMode="singleTop">
+            android:label="@string/app_name"
+            android:launchMode="singleTask"
+            android:theme="@style/Theme.Pawddy.Launcher">
+            <meta-data
+                android:name="android.support.customtabs.trusted.DEFAULT_URL"
+                android:value="https://jejubadang28.github.io/pawddy/index.html" />
+            <meta-data
+                android:name="android.support.customtabs.trusted.STATUS_BAR_COLOR"
+                android:resource="@color/p_cream" />
+            <meta-data
+                android:name="android.support.customtabs.trusted.STATUS_BAR_COLOR_DARK"
+                android:resource="@color/p_night" />
+            <meta-data
+                android:name="android.support.customtabs.trusted.NAVIGATION_BAR_COLOR"
+                android:resource="@color/p_cream" />
+            <meta-data
+                android:name="android.support.customtabs.trusted.NAVIGATION_BAR_COLOR_DARK"
+                android:resource="@color/p_night" />
+            <meta-data
+                android:name="android.support.customtabs.trusted.SPLASH_IMAGE_DRAWABLE"
+                android:resource="@drawable/podi_face_big" />
+            <meta-data
+                android:name="android.support.customtabs.trusted.SPLASH_SCREEN_BACKGROUND_COLOR"
+                android:resource="@color/p_cream" />
+            <meta-data
+                android:name="android.support.customtabs.trusted.SPLASH_SCREEN_FADE_OUT_DURATION"
+                android:value="300" />
+            <meta-data
+                android:name="android.support.customtabs.trusted.FILE_PROVIDER_AUTHORITY"
+                android:value="io.github.jejubadang28.mybasewidget.fileprovider" />
+            <meta-data
+                android:name="android.support.customtabs.trusted.FALLBACK_STRATEGY"
+                android:value="customtabs" />
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- MY BASE 사이트의 '위젯 연결' 버튼이 주소와 열쇠를 넘겨줘요 -->
+            <!-- 다른 앱에서 누른 Pawddy 주소도 이 앱으로 열어요 -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="jejubadang28.github.io" android:pathPrefix="/pawddy/" />
+            </intent-filter>
+        </activity>
+
+        <!-- 부가 기능: 내 위젯·알람·위젯 연결·새 버전. 사이트 메뉴의 '부가 기능', 아이콘 바로가기, '위젯 연결'이 여기로 와요 -->
+        <activity
+            android:name=".ExtrasActivity"
+            android:exported="true"
+            android:label="부가 기능"
+            android:launchMode="singleTop"
+            android:taskAffinity=".extras">
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="mybasewidget" android:host="setup" />
+                <data android:scheme="mybasewidget" android:host="extras" />
             </intent-filter>
         </activity>
+
+        <activity
+            android:name=".AlarmListActivity"
+            android:exported="false"
+            android:label="알람"
+            android:taskAffinity=".extras" />
+
+        <activity
+            android:name=".LogActivity"
+            android:exported="false"
+            android:label="업데이트 내역"
+            android:taskAffinity=".extras" />
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="io.github.jejubadang28.mybasewidget.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/filepaths" />
+        </provider>
 
         <receiver
             android:name=".WidgetProvider"
@@ -77,7 +159,8 @@
         <activity
             android:name=".SettingsActivity"
             android:exported="true"
-            android:label="위젯 꾸미기">
+            android:label="위젯 꾸미기"
+            android:taskAffinity=".extras">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
             </intent-filter>
@@ -125,7 +208,6 @@
             android:launchMode="singleTask"
             android:showWhenLocked="true"
             android:taskAffinity=".alarm"
-            android:theme="@android:style/Theme.Material.Light.NoActionBar"
             android:turnScreenOn="true" />
 
         <activity
@@ -134,14 +216,13 @@
             android:exported="false"
             android:launchMode="singleTask"
             android:taskAffinity=".diary"
-            android:theme="@android:style/Theme.Material.Light.NoActionBar"
             android:windowSoftInputMode="adjustResize" />
 
         <activity
             android:name=".AlarmEditActivity"
             android:exported="false"
             android:label="알람"
-            android:theme="@android:style/Theme.Material.Light.NoActionBar"
+            android:taskAffinity=".extras"
             android:windowSoftInputMode="adjustResize" />
 
         <service

@@ -32,7 +32,7 @@ import java.util.function.IntConsumer;
  * 홈 화면에서 위젯을 길게 눌러 '설정'을 누르면 그 위젯만 고쳐요. 위젯 앱 첫 화면에서 열면 모든 위젯에 적용해요.
  */
 public class SettingsActivity extends Activity {
-    private static final int BRAND = 0xFF143D72, INK = 0xFF1B1F24, MUTED = 0xFF5E6670, LINE = 0xFFD5DAE0;
+    private static final int BRAND = Ui.NAVY, INK = Ui.INK, MUTED = Ui.GREY, LINE = Ui.LINE;
 
     private int widgetId;
     private Config cfg;
@@ -59,19 +59,33 @@ public class SettingsActivity extends Activity {
         cfg = Config.load(this, widgetId);
 
         DisplayMetrics dm = getResources().getDisplayMetrics();
-        boxW = dm.widthPixels;
-        boxH = Math.round(dm.heightPixels * 0.40f);
+        boxW = dm.widthPixels - dp(32);
+        boxH = Math.round(dm.heightPixels * 0.36f);
 
-        LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setFitsSystemWindows(true);   // 안드로이드 15: 위·아래 막대에 가리지 않게
-        root.setBackgroundColor(Color.WHITE);
+        LinearLayout root = Ui.screen(this);   // 크림 바탕, 위·아래 막대에 가리지 않게
+        LinearLayout top = Ui.bar(this, "위젯 꾸미기");
+        TextView reset = text("처음 모양으로", 14, Ui.LINK);
+        reset.setMinHeight(dp(44));
+        reset.setGravity(Gravity.CENTER_VERTICAL);
+        reset.setPadding(dp(8), 0, dp(4), 0);
+        reset.setClickable(true);
+        reset.setFocusable(true);
+        reset.setOnClickListener(v -> {
+            cfg = Config.defaults();
+            drawControls();
+            refresh();
+        });
+        top.addView(reset);
+        root.addView(top);
 
         // 미리보기 (바탕화면처럼 보이게 색을 깔아요)
         preview = new FrameLayout(this);
-        GradientDrawable wall = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{0xFF8EA3BD, 0xFF52657E});
-        preview.setBackground(wall);
-        root.addView(preview, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, boxH));
+        preview.setBackground(Ui.round(this, 0xFFCDBBAE, 24));
+        preview.setClipToOutline(true);
+        LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, boxH);
+        plp.leftMargin = dp(16);
+        plp.rightMargin = dp(16);
+        root.addView(preview, plp);
 
         ScrollView sv = new ScrollView(this);
         controls = new LinearLayout(this);
@@ -82,21 +96,9 @@ public class SettingsActivity extends Activity {
 
         // 아래 단추
         LinearLayout bar = new LinearLayout(this);
-        bar.setPadding(dp(14), dp(8), dp(14), dp(10));
-        bar.setGravity(Gravity.CENTER_VERTICAL);
-        bar.setBackgroundColor(0xFFF3F5F7);
-        TextView reset = pill("처음 모양으로", false);
-        reset.setOnClickListener(v -> {
-            cfg = Config.defaults();
-            drawControls();
-            refresh();
-        });
-        TextView save = pill("저장하고 위젯에 적용", true);
-        save.setOnClickListener(v -> save());
-        bar.addView(reset);
-        View gap = new View(this);
-        bar.addView(gap, new LinearLayout.LayoutParams(0, 1, 1f));
-        bar.addView(save);
+        bar.setPadding(dp(16), dp(8), dp(16), dp(12));
+        bar.addView(Ui.button(this, "저장하고 위젯에 적용", Ui.NAVY, Ui.LIGHT, v -> save()),
+                new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         root.addView(bar);
 
         setContentView(root);
@@ -166,12 +168,8 @@ public class SettingsActivity extends Activity {
         String target = widgetId > 0
                 ? "이 위젯에만 적용해요. 위젯을 여러 개 놓고 저마다 다르게 꾸밀 수 있어요."
                 : "아직 홈 화면에 위젯이 없어요. 저장하면 새로 놓는 위젯이 이 모양으로 시작해요.";
-        TextView head = text("위젯 꾸미기", 22, INK);
-        head.setTypeface(Typeface.DEFAULT_BOLD);
-        head.setPadding(0, dp(8), 0, 0);
-        controls.addView(head);
         TextView sub = text(target, 13, MUTED);
-        sub.setPadding(0, dp(2), 0, dp(4));
+        sub.setPadding(0, dp(10), 0, dp(4));
         controls.addView(sub);
 
         section("이름 (내 위젯 목록에서 구분해요)");
@@ -180,6 +178,9 @@ public class SettingsActivity extends Activity {
         name.setHint(cfg.title());
         name.setText(cfg.name);
         name.setTextSize(15);
+        name.setTextColor(INK);
+        name.setBackground(Ui.outline(this, Ui.SURFACE, LINE, 1, 14));
+        name.setPadding(dp(14), dp(12), dp(14), dp(12));
         name.addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
@@ -204,13 +205,15 @@ public class SettingsActivity extends Activity {
         controls.addView(seg(Config.SIZE_NAMES, cfg.size, i -> cfg.size = i));
         section("모서리");
         controls.addView(seg(Config.ROUND_NAMES, cfg.round, i -> cfg.round = i));
-        section("바탕");
+        section("바탕 색");
+        controls.addView(seg(Config.TONE_NAMES, cfg.tone, i -> cfg.tone = i));
+        section("비침");
         controls.addView(seg(Config.BG_NAMES, cfg.bg, i -> cfg.bg = i));
         section("칸 모양");
         controls.addView(seg(Config.PANEL_NAMES, cfg.panel, i -> cfg.panel = i));
         section("제목 색");
         controls.addView(colorSeg());
-        section("위쪽 줄 (MY BASE · 날짜 · ↻)");
+        section("위쪽 줄 (Pawddy · 날짜 · ↻ · 연필)");
         controls.addView(seg(new String[]{"보이기", "숨기기"}, cfg.header ? 0 : 1, i -> cfg.header = i == 0));
 
         section("칸 배치");
@@ -233,9 +236,9 @@ public class SettingsActivity extends Activity {
         card.setOrientation(LinearLayout.VERTICAL);
         card.setPadding(dp(12), dp(6), dp(8), dp(10));
         GradientDrawable bg = new GradientDrawable();
-        bg.setCornerRadius(dp(12));
+        bg.setCornerRadius(dp(16));
         bg.setStroke(dp(1), LINE);
-        bg.setColor(p.on ? Color.WHITE : 0xFFF3F5F7);
+        bg.setColor(p.on ? Ui.SURFACE : Ui.SAND);
         card.setBackground(bg);
         LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         clp.bottomMargin = dp(8);
@@ -360,10 +363,13 @@ public class SettingsActivity extends Activity {
         if (on) {
             d.setColor(color);
             b.setTextColor(Color.WHITE);
+        } else if (b.getTag() instanceof Integer) {
+            d.setColor(Ui.SURFACE);
+            d.setStroke(dp(1), color);
+            b.setTextColor(color);
         } else {
-            d.setColor(Color.WHITE);
-            d.setStroke(dp(1), b.getTag() instanceof Integer ? color : LINE);
-            b.setTextColor(b.getTag() instanceof Integer ? color : INK);
+            d.setColor(Ui.SAND);
+            b.setTextColor(INK);
         }
         b.setBackground(d);
         b.setSelected(on);

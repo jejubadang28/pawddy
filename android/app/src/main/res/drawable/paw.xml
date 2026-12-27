@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 발바닥 도장 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="160" android:viewportHeight="160">
+    <group android:rotation="0" android:pivotX="79.4" android:pivotY="25"><path android:fillColor="#F2A49C" android:pathData="M61.2,25.0a18.2,21.6 0 1,0 36.4,0a18.2,21.6 0 1,0 -36.4,0Z" /></group>
+    <group android:rotation="-38.2" android:pivotX="26.9" android:pivotY="49.8"><path android:fillColor="#F2A49C" android:pathData="M8.7,49.8a18.2,21.6 0 1,0 36.4,0a18.2,21.6 0 1,0 -36.4,0Z" /></group>
+    <group android:rotation="37.9" android:pivotX="131.8" android:pivotY="49.7"><path android:fillColor="#F2A49C" android:pathData="M113.6,49.7a18.2,21.6 0 1,0 36.4,0a18.2,21.6 0 1,0 -36.4,0Z" /></group>
+    <group android:rotation="0" android:pivotX="79.4" android:pivotY="116.8"><path android:fillColor="#F2A49C" android:pathData="M28.3,116.8a51.1,38.6 0 1,0 102.2,0a51.1,38.6 0 1,0 -102.2,0Z" /></group>
+</vector>

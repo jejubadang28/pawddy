@@ -421,7 +421,7 @@ final class Alarms {
         }
         fire.putExtra("id", n.id).putExtra("min", n.minute).putExtra("mode", n.mode).putExtra("at", n.at);
         PendingIntent pi = PendingIntent.getBroadcast(c, 900, fire, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        Intent show = new Intent(c, MainActivity.class).putExtra(MainActivity.EXTRA_TAB, 1).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        Intent show = new Intent(c, ExtrasActivity.class).putExtra(ExtrasActivity.EXTRA_TAB, 1).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         PendingIntent showPi = PendingIntent.getActivity(c, 901, show, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         boolean exact = true;
         try {

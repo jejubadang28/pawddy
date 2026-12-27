@@ -10,24 +10,28 @@ import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-/** 알람·다이어리·업데이트 내역 화면을 코드로 그릴 때 쓰는 작은 도구들 (사이트와 같은 색). */
+/** 부가 기능·알람·업데이트 내역 화면을 코드로 그릴 때 쓰는 작은 도구들 (Pawddy 사이트와 같은 색). */
 final class Ui {
     private Ui() {}
 
-    static final int NAVY = 0xFF143D72;
-    static final int INK = 0xFF1B1F24;
-    static final int GREY = 0xFF5E6670;
-    static final int LIGHT = 0xFFF7F8FA;
-    static final int LINE = 0xFFDADCE0;
-    static final int SOFT = 0xFFE8EEF7;
-    static final int NIGHT = 0xFF0F2A4D;
-    static final int SUB = 0xFFB9C7DA;
-    static final int YELLOW = 0xFFFFD45C;
-    static final int GREEN = 0xFF1E6B34;
-    static final int GREEN_BG = 0xFFE6F4EA;
-    static final int AMBER_BG = 0xFFFFF4D6;
-    static final int AMBER = 0xFF7A5A00;
-    static final int RED = 0xFFC5221F;
+    // Pawddy 색 (style.css 의 낮 색과 같아요). NAVY 는 예전 이름 그대로 '진한 단추 색'으로 써요
+    static final int NAVY = 0xFF3C2F2F;
+    static final int INK = 0xFF3C2F2F;
+    static final int GREY = 0xFF6E5B55;
+    static final int LIGHT = 0xFFFBF5EE;
+    static final int SURFACE = 0xFFFFFCF8;
+    static final int LINE = 0xFFEADCD2;
+    static final int SOFT = 0xFFFCE6E2;
+    static final int SAND = 0xFFF4EBE2;
+    static final int LINK = 0xFFA94841;
+    static final int NIGHT = 0xFF1D1817;
+    static final int SUB = 0xFFCDBDB6;
+    static final int YELLOW = 0xFFFCC5C0;
+    static final int GREEN = 0xFF2F6B3C;
+    static final int GREEN_BG = 0xFFE3F0E4;
+    static final int AMBER_BG = 0xFFFFF1DC;
+    static final int AMBER = 0xFF7A5200;
+    static final int RED = 0xFFA94841;
 
     static int dp(Context c, float v) {
         return Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, c.getResources().getDisplayMetrics()));
@@ -89,7 +93,7 @@ final class Ui {
         t.setGravity(Gravity.CENTER);
         t.setPadding(dp(c, 12), dp(c, 8), dp(c, 12), dp(c, 8));
         t.setMinHeight(dp(c, 40));
-        t.setBackground(on ? round(c, NAVY, 12) : outline(c, 0xFFFFFFFF, LINE, 1, 12));
+        t.setBackground(on ? round(c, NAVY, 14) : round(c, SAND, 14));
         if (l != null) {
             t.setClickable(true);
             t.setFocusable(true);
@@ -119,12 +123,46 @@ final class Ui {
         return l;
     }
 
-    /** 흰 카드 */
+    /** 카드 (흰색을 주면 Pawddy 카드 색, 살짝 그림자) */
     static LinearLayout card(Context c, int bg) {
         LinearLayout l = col(c);
-        l.setBackground(round(c, bg, 18));
+        l.setBackground(round(c, bg == 0xFFFFFFFF ? SURFACE : bg, 22));
+        if (bg == 0xFFFFFFFF) l.setElevation(dp(c, 1.5f));
         l.setPadding(dp(c, 16), dp(c, 14), dp(c, 16), dp(c, 14));
         return l;
+    }
+
+    /** 화면 바탕: 크림, 위·아래 막대에 글이 가리지 않게 */
+    static LinearLayout screen(Context c) {
+        LinearLayout l = col(c);
+        l.setFitsSystemWindows(true);
+        l.setBackgroundColor(LIGHT);
+        return l;
+    }
+
+    /** 위쪽 줄: ← 와 제목 */
+    static LinearLayout bar(final android.app.Activity a, String title) {
+        LinearLayout r = row(a);
+        r.setPadding(dp(a, 4), dp(a, 4), dp(a, 12), dp(a, 4));
+        r.setMinimumHeight(dp(a, 56));
+        android.widget.ImageButton back = new android.widget.ImageButton(a);
+        back.setImageResource(R.drawable.ic_back);
+        back.setBackground(null);
+        back.setContentDescription("뒤로");
+        back.setOnClickListener(v -> a.finish());
+        r.addView(back, new LinearLayout.LayoutParams(dp(a, 48), dp(a, 48)));
+        TextView t = text(a, title, 19, INK, true);
+        r.addView(t, weight(a, 1, 4));
+        return r;
+    }
+
+    /** 포디 그림 */
+    static android.widget.ImageView podi(Context c, int res, int sizeDp, String label) {
+        android.widget.ImageView v = new android.widget.ImageView(c);
+        v.setImageResource(res);
+        v.setContentDescription(label);
+        v.setLayoutParams(new LinearLayout.LayoutParams(dp(c, sizeDp), dp(c, sizeDp)));
+        return v;
     }
 
     static LinearLayout.LayoutParams full(Context c, int topDp) {

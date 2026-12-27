@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 부가 기능 화면들: 크림 바탕, 갈색 글씨, 붉은 분홍 강조 -->
+    <style name="Theme.Pawddy" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:colorPrimary">@color/p_cream</item>
+        <item name="android:colorPrimaryDark">@color/p_cream</item>
+        <item name="android:colorAccent">@color/p_link</item>
+        <item name="android:colorControlActivated">@color/p_link</item>
+        <item name="android:textColorPrimary">@color/p_ink</item>
+        <item name="android:windowBackground">@color/p_cream</item>
+        <item name="android:statusBarColor">@color/p_cream</item>
+        <item name="android:navigationBarColor">@color/p_cream</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+    <!-- 앱 아이콘으로 열 때(Pawddy 사이트를 띄우기 전 잠깐) -->
+    <style name="Theme.Pawddy.Launcher" parent="Theme.Pawddy">
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
+</resources>

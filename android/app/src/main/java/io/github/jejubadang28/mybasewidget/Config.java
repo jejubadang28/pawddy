@@ -23,13 +23,27 @@ final class Config {
     private static final float[] SIZES = {11f, 12.5f, 14f, 16f, 18f};
     static final String[] ROUND_NAMES = {"각지게", "살짝 둥글게", "둥글게"};
     static final String[] BG_NAMES = {"꽉 차게", "조금 비치게", "많이 비치게", "투명하게"};
+    /** 바탕 색: 폰 따라(낮 크림·밤 갈색), 크림, 흰색, 밤 */
+    static final String[] TONE_NAMES = {"폰 따라", "크림", "흰색", "밤"};
+    /** 바탕 색마다 {바탕, 칸, 글자, 흐린 글자, 테두리} */
+    private static final int[][] TONES = {
+            {0xFFFBF5EE, 0xFFFFFFFF, 0xFF3C2F2F, 0xFF6E5B55, 0xFFEADCD2},
+            {0xFFFFFFFF, 0xFFF8F1EA, 0xFF3C2F2F, 0xFF6E5B55, 0xFFEADCD2},
+            {0xFF272120, 0xFF352D2B, 0xFFF4EAE5, 0xFFCDBDB6, 0xFF4F4441}};
+
+    /** tone 이 0(폰 따라)이면 폰의 낮·밤을 따라요 */
+    static int[] toneColors(int tone, boolean night) {
+        int t = clamp(tone, TONE_NAMES.length);
+        if (t == 0) return TONES[night ? 2 : 0];
+        return TONES[t - 1];
+    }
     static final int[] BG_ALPHA = {255, 215, 150, 0};
     static final String[] PANEL_NAMES = {"색 칸", "테두리만", "구분 없이"};
-    static final String[] COLOR_NAMES = {"남색", "초록", "보라", "주황", "분홍", "검정"};
-    /** 칸 제목 색 {낮, 밤} */
+    static final String[] COLOR_NAMES = {"포디", "초록", "보라", "주황", "분홍", "갈색"};
+    /** 칸 제목 색 {낮, 밤} (처음 색 '포디'는 사이트 링크 색) */
     static final int[][] COLORS = {
-            {0xFF143D72, 0xFFA8C7FA}, {0xFF1E6B3A, 0xFF8FD6A8}, {0xFF5B3B8C, 0xFFCDB6F5},
-            {0xFFA34A00, 0xFFFFB680}, {0xFFA3285E, 0xFFF6A5C8}, {0xFF1B1F24, 0xFFE8EAED}};
+            {0xFFA94841, 0xFFF2A49C}, {0xFF1E6B3A, 0xFF8FD6A8}, {0xFF5B3B8C, 0xFFCDB6F5},
+            {0xFFA34A00, 0xFFFFB680}, {0xFFA3285E, 0xFFF6A5C8}, {0xFF3C2F2F, 0xFFF4EAE5}};
     static final String[] COL_NAMES = {"왼쪽", "오른쪽"};
     static final String[] HEIGHT_NAMES = {"작게", "보통", "크게"};
     static final float[] HEIGHTS = {0.6f, 1f, 1.6f};
@@ -54,7 +68,7 @@ final class Config {
     }
 
     final List<Panel> panels = new ArrayList<>();
-    int size = 2, round = 2, bg = 0, panel = 0, color = 0;
+    int size = 2, round = 2, bg = 0, panel = 0, color = 0, tone = 1;
     boolean header = true;
     String name = "";
 
@@ -150,6 +164,7 @@ final class Config {
         c.bg = bg;
         c.panel = panel;
         c.color = color;
+        c.tone = tone;
         c.header = header;
         c.name = name;
         return c;
@@ -163,7 +178,7 @@ final class Config {
                 arr.put(new JSONObject().put("s", p.s).put("on", p.on).put("col", p.col).put("h", p.h));
             }
             o.put("v", 3).put("panels", arr).put("size", size).put("round", round).put("bg", bg)
-                    .put("panel", panel).put("color", color).put("header", header).put("name", name == null ? "" : name);
+                    .put("panel", panel).put("color", color).put("tone", tone).put("header", header).put("name", name == null ? "" : name);
         } catch (JSONException ignored) {
         }
         return o;
@@ -199,6 +214,7 @@ final class Config {
         c.bg = clamp(o.optInt("bg", 0), BG_ALPHA.length);
         c.panel = clamp(o.optInt("panel", 0), PANEL_NAMES.length);
         c.color = clamp(o.optInt("color", 0), COLORS.length);
+        c.tone = clamp(o.optInt("tone", 1), TONE_NAMES.length);
         c.header = o.optBoolean("header", true);
         c.name = o.optString("name", "");
         return c;

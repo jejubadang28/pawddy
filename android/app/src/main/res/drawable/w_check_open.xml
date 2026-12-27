@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 위젯 체크(아직): 테두리만 있는 둥근 네모 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="16dp" android:height="16dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:strokeColor="@color/w_check" android:strokeWidth="2.2" android:pathData="M7,2.1h10a4.9,4.9 0 0 1 4.9,4.9v10a4.9,4.9 0 0 1 -4.9,4.9h-10a4.9,4.9 0 0 1 -4.9,-4.9v-10a4.9,4.9 0 0 1 4.9,-4.9Z" />
+</vector>

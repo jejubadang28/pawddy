@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 시작 화면 그림을 크롬에 넘길 때 써요 -->
+<paths>
+    <files-path path="twa_splash/" name="twa_splash" />
+</paths>

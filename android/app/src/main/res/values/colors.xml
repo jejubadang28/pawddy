@@ -1,14 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="ic_launcher_bg">#FBF5EE</color>   <!-- 앱 아이콘 바탕(포디 크림) -->
-    <color name="w_bg">#FFFFFF</color>
-    <color name="w_ink">#1B1F24</color>
-    <color name="w_ink2">#4A5159</color>
-    <color name="w_muted">#5E6670</color>
-    <color name="w_faint">#80868B</color>
-    <color name="w_brand">#143D72</color>
-    <color name="w_accent">#FFC83D</color>
-    <color name="w_tint">#EAF1FB</color>
-    <color name="w_soft">#F3F5F7</color>
-    <color name="w_line">#D5DAE0</color>
+    <!-- Pawddy 색 (사이트 style.css 와 같아요) -->
+    <color name="p_cream">#FBF5EE</color>
+    <color name="p_surface">#FFFCF8</color>
+    <color name="p_ink">#3C2F2F</color>
+    <color name="p_link">#A94841</color>
+    <color name="p_night">#1D1817</color>
+    <!-- 위젯 (낮). 밤은 values-night -->
+    <color name="w_bg">#FBF5EE</color>
+    <color name="w_ink">#3C2F2F</color>
+    <color name="w_ink2">#5E4D48</color>
+    <color name="w_muted">#6E5B55</color>
+    <color name="w_faint">#7A665F</color>
+    <color name="w_brand">#3C2F2F</color>
+    <color name="w_accent">#FCC5C0</color>
+    <color name="w_tint">#FCE6E2</color>
+    <color name="w_soft">#FFFFFF</color>
+    <color name="w_line">#EADCD2</color>
+    <color name="w_check">#CDB9AE</color>
+    <color name="w_paw">#F2A49C</color>
 </resources>

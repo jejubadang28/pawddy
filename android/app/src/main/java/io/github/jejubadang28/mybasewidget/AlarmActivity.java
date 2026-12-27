@@ -212,7 +212,7 @@ public class AlarmActivity extends Activity {
             if (!nx.isEmpty()) center(nx, 13, Ui.SUB, false);
         }
         if (canSleep()) addSleepButton();
-        center("잠금 화면 위에 떠요. 1시간이 지나면 저절로 꺼져요.", 12, 0xFF8FA3BF, false);
+        center("잠금 화면 위에 떠요. 1시간이 지나면 저절로 꺼져요.", 12, 0xFFCDBDB6, false);
     }
 
     // ---------- 오늘은 그냥 잘래요 (3초 꾹 눌러야 해요) ----------
@@ -433,7 +433,7 @@ public class AlarmActivity extends Activity {
         JSONObject w = wq.get(wi);
         boolean spell = wTotal >= 3 && wi == wq.size() - 1 && w.optString("w").matches("[A-Za-z][A-Za-z\\- ]{2,}");
         missionHead("오늘의 단어", Math.min(wi + 1, wTotal), wTotal);
-        t("손을 놓은 지 30초가 되면 소리가 다시 커져요", 12, 0xFF8FA3BF, false);
+        t("손을 놓은 지 30초가 되면 소리가 다시 커져요", 12, 0xFFCDBDB6, false);
         LinearLayout card = Ui.card(this, 0xFFFFFFFF);
         box.addView(card, Ui.full(this, 16));
         card.addView(Ui.text(this, spell ? "뜻을 보고 철자를 쓰세요" : "뜻을 고르세요", 13, Ui.GREY, false));
@@ -506,7 +506,7 @@ public class AlarmActivity extends Activity {
             });
             box.addView(b, Ui.full(this, 8));
         }
-        t("틀리면 같은 단어가 한 번 더 나와요. 틀린 단어는 위젯 '오늘의 단어' 맨 위로 올라가요.", 12, 0xFF8FA3BF, false);
+        t("틀리면 같은 단어가 한 번 더 나와요. 틀린 단어는 위젯 '오늘의 단어' 맨 위로 올라가요.", 12, 0xFFCDBDB6, false);
     }
 
     /** 첫 글자와 세 글자마다 하나를 보여 줘요: c _ g n _ t i v e */
@@ -813,7 +813,7 @@ public class AlarmActivity extends Activity {
         if (a.wake) {
             LinearLayout n = Ui.card(this, Ui.NIGHT);
             box.addView(n, Ui.full(this, 14));
-            n.addView(Ui.text(this, "5분 뒤 · 다시 잠들기 막기", 12, 0xFF8FA3BF, false));
+            n.addView(Ui.text(this, "5분 뒤 · 다시 잠들기 막기", 12, 0xFFCDBDB6, false));
             n.addView(Ui.text(this, "'깨어 있어요?'를 한 번 더 물어요. 1분 안에 누르지 않으면 알람이 다시 울려요.", 14, 0xFFFFFFFF, false), Ui.full(this, 4));
         }
     }

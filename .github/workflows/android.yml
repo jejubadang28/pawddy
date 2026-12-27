@@ -66,7 +66,17 @@ jobs:
           VERSION_CODE: ${{ github.run_number }}
         run: gradle -p android :app:assembleRelease --no-daemon --stacktrace
 
+      # main 이 아닌 가지에서 돌리면 시험 빌드: 릴리스(폰이 받는 곳)에는 올리지 않고 내려받을 수 있게만 둬요
+      - name: 시험 빌드 APK 보관
+        if: github.ref != 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-apk
+          path: android/app/build/outputs/apk/release/app-release.apk
+          retention-days: 3
+
       - name: 릴리스에 올리기
+        if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -74,7 +84,7 @@ jobs:
           cp android/app/build/outputs/apk/release/app-release.apk mybase-widget.apk
           if ! gh release view widget >/dev/null 2>&1; then
             gh release create widget --title "MY BASE 위젯" --latest=false \
-              --notes "폰에서 mybase-widget.apk 를 받아 설치해요. 설치한 뒤 Pawddy 앱 → 나 → 위젯 연결을 눌러요."
+              --notes "폰에서 mybase-widget.apk 를 받아 설치해요. 앱 아이콘을 누르면 Pawddy 가 열리고, 메뉴의 부가 기능에서 위젯을 연결해요."
           fi
           gh release upload widget mybase-widget.apk --clobber
           # 위젯 앱이 스스로 업데이트할 때 보는 최신 버전 (APK 를 올린 다음에 올려요)

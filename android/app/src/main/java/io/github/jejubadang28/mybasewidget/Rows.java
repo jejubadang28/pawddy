@@ -37,6 +37,7 @@ final class Rows {
         int bg = 0;          // 배경 그림 (0 이면 없음)
         String hash = "";    // 누르면 열 사이트 화면
         boolean ko = false;  // 누르면 다음 우리말
+        int check = 0;       // 0 없음, 1 아직(빈 네모), 2 했어요(발바닥 도장)
     }
 
     static final class Panel {
@@ -167,7 +168,11 @@ final class Rows {
             pn.ko = "ko".equals(d[0]);
             for (int i = 3; i < d.length; i++) {
                 String[] tb = d[i].split("\\|", 2);
-                pn.rows.add(row(tb[0], tb[1].replace("\\n", "\n"), d[2]));
+                String body = tb[1].replace("\\n", "\n");
+                int check = body.startsWith("○ ") || body.startsWith("• ") ? 1 : body.startsWith("✓ ") ? 2 : 0;
+                Row r = row(tb[0], check == 0 ? body : body.substring(2), d[2]);
+                r.check = check;
+                pn.rows.add(r);
             }
             out.put(d[0], pn);
         }
@@ -498,7 +503,7 @@ final class Rows {
             n++;
             boolean d = done != null && done.has(it.optString("id"));
             int min = it.optInt("min");
-            SpannableStringBuilder sb = new SpannableStringBuilder(d ? "✓ " : "○ ");
+            SpannableStringBuilder sb = new SpannableStringBuilder();
             int from = sb.length();
             sb.append(it.optString("title"));
             if (d) {
@@ -506,7 +511,9 @@ final class Rows {
                 sb.setSpan(new StrikethroughSpan(), from, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             }
             if (min > 0) sb.append("  ").append(String.valueOf(min)).append("분");
-            (d ? fin : todo).add(row("", sb, "#plan"));
+            Row r = row("", sb, "#plan");
+            r.check = d ? 2 : 1;
+            (d ? fin : todo).add(r);
         }
         if (n == 0) return null;
         pn.title = "학습 플랜 " + ok + "/" + n + (ok == n ? " ✓" : "");
@@ -645,7 +652,11 @@ final class Rows {
         if (todos == null || todos.length() == 0) return null;
         Panel pn = new Panel();
         pn.title = "메모 " + todos.length() + "개";
-        for (int i = 0; i < todos.length(); i++) pn.rows.add(row("", "• " + todos.optString(i), ""));
+        for (int i = 0; i < todos.length(); i++) {
+            Row r = row("", todos.optString(i), "");
+            r.check = 1;
+            pn.rows.add(r);
+        }
         return pn;
     }
 

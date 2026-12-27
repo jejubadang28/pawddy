@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Pawddy 위젯</string>
-    <string name="widget_desc">수업, 일정, 학습 플랜, 메모, 공지, 오늘의 단어 — 칸 배치와 모양을 꾸밀 수 있어요</string>
+    <string name="app_name">Pawddy</string>
+    <string name="widget_desc">메모, 일정, 학습 플랜, 수업, 공지, 오늘의 단어 — 칸 배치와 모양을 꾸밀 수 있어요</string>
+    <string name="sc_widget_short">위젯 꾸미기</string>
+    <string name="sc_alarm_short">알람</string>
+    <string name="sc_pin_short">새 위젯 놓기</string>
+    <!-- 앱이 사이트 주인과 같다는 확인 (jejubadang28.github.io/.well-known/assetlinks.json 과 짝) -->
+    <string name="asset_statements" translatable="false">[{\"relation\": [\"delegate_permission/common.handle_all_urls\"], \"target\": {\"namespace\": \"web\", \"site\": \"https://jejubadang28.github.io\"}}]</string>
 </resources>

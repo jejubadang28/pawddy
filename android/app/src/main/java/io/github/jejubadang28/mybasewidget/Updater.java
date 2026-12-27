@@ -32,7 +32,7 @@ final class Updater {
     static final String CHANNEL = "update";
     static final int NOTI_ID = 71;
 
-    /** 화면(MainActivity)이 앞에 있으면 설치 확인 화면을 바로 띄워요. 아니면 알림으로. */
+    /** 화면(ExtrasActivity)이 앞에 있으면 설치 확인 화면을 바로 띄워요. 아니면 알림으로. */
     static volatile boolean foreground;
 
     static long current(Context c) {
@@ -116,7 +116,7 @@ final class Updater {
             }
             int id = pi.createSession(sp);
             s = pi.openSession(id);
-            HttpURLConnection h = (HttpURLConnection) new URL(MainActivity.APK + "?t=" + System.currentTimeMillis()).openConnection();
+            HttpURLConnection h = (HttpURLConnection) new URL(ExtrasActivity.APK + "?t=" + System.currentTimeMillis()).openConnection();
             h.setInstanceFollowRedirects(true);
             h.setConnectTimeout(20000);
             h.setReadTimeout(60000);
@@ -172,7 +172,7 @@ final class Updater {
     /** "새 버전 · 눌러서 설치" — 누르면 위젯 앱이 열리면서 바로 받아요. */
     static void notifyNew(Context c) {
         SharedPreferences p = Data.prefs(c);
-        Intent open = new Intent(c, MainActivity.class).putExtra(MainActivity.EXTRA_UPDATE, true)
+        Intent open = new Intent(c, ExtrasActivity.class).putExtra(ExtrasActivity.EXTRA_UPDATE, true)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         PendingIntent tap = PendingIntent.getActivity(c, 73, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         post(c, "위젯 앱 새 버전 " + p.getString("updName", ""), "눌러서 설치해요", tap);
@@ -192,7 +192,7 @@ final class Updater {
                 RefreshJob.runSoon(c);
                 Render.updateAll(c);
                 post(c, "위젯 앱을 " + currentName(c) + "(으)로 업데이트했어요", Changes.LOG[0][1], PendingIntent.getActivity(c, 75,
-                        new Intent(c, MainActivity.class).putExtra(MainActivity.EXTRA_TAB, 2).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                        new Intent(c, ExtrasActivity.class).putExtra(ExtrasActivity.EXTRA_TAB, 2).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                         PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
                 return;
             }

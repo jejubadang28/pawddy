@@ -6,8 +6,6 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.content.pm.PackageManager;
-import android.content.pm.ResolveInfo;
 import android.content.res.Configuration;
 import android.net.Uri;
 import android.os.Build;
@@ -40,6 +38,11 @@ final class Render {
     private static final int[] COL = {R.id.colL, R.id.colR};
     private static final int PER_COL = 8;
     private static final int[] BG = {R.drawable.bg_r0, R.drawable.bg_r1, R.drawable.bg_r2};
+    /** 바탕 색(크림·흰색·밤)마다 칸 그림 {색 칸, 테두리만}[모서리] */
+    private static final int[][][] TONE_PANEL = {
+            {{R.drawable.panel_fill_t1_r0, R.drawable.panel_fill_t1_r1, R.drawable.panel_fill_t1_r2}, {R.drawable.panel_line_t1_r0, R.drawable.panel_line_t1_r1, R.drawable.panel_line_t1_r2}},
+            {{R.drawable.panel_fill_t2_r0, R.drawable.panel_fill_t2_r1, R.drawable.panel_fill_t2_r2}, {R.drawable.panel_line_t2_r0, R.drawable.panel_line_t2_r1, R.drawable.panel_line_t2_r2}},
+            {{R.drawable.panel_fill_t3_r0, R.drawable.panel_fill_t3_r1, R.drawable.panel_fill_t3_r2}, {R.drawable.panel_line_t3_r0, R.drawable.panel_line_t3_r1, R.drawable.panel_line_t3_r2}}};
     private static final int[][] PANEL = {
             {R.drawable.panel_fill_r0, R.drawable.panel_fill_r1, R.drawable.panel_fill_r2},
             {R.drawable.panel_line_r0, R.drawable.panel_line_r1, R.drawable.panel_line_r2}};
@@ -93,7 +96,7 @@ final class Render {
         return Math.round(dm.widthPixels / dm.density - 32f);
     }
 
-    private static boolean night(Context c) {
+    static boolean night(Context c) {
         return (c.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
     }
 
@@ -118,6 +121,13 @@ final class Render {
         v.setTextViewText(R.id.row_body, r.body);
         v.setViewVisibility(R.id.row_body, r.body == null || r.body.length() == 0 ? View.GONE : View.VISIBLE);
         v.setInt(R.id.row, "setBackgroundResource", r.bg);
+        v.setViewVisibility(R.id.row_check, r.check == 0 ? View.GONE : View.VISIBLE);
+        if (r.check != 0) v.setImageViewResource(R.id.row_check, r.check == 2 ? R.drawable.w_check_paw : R.drawable.w_check_open);
+        if (cfg.tone != 0) {
+            int[] tc = Config.toneColors(cfg.tone, false);
+            v.setTextColor(R.id.row_title, tc[3]);
+            v.setTextColor(R.id.row_body, tc[2]);
+        }
         Intent fill = new Intent();
         if (r.ko) fill.putExtra(ClickActivity.EXTRA_KO, true);
         else fill.putExtra(ClickActivity.EXTRA_HASH, r.hash == null ? "" : r.hash);
@@ -134,22 +144,27 @@ final class Render {
         SharedPreferences p = Data.prefs(c);
         boolean on = Data.connected(c), isNight = night(c);
         float t = cfg.text();
-        int tDay = cfg.titleColor(false), tNight = cfg.titleColor(true);
+        // 바탕 색: 폰 따라(0)는 낮·밤 자원 색 그대로, 크림·흰색·밤은 정한 색으로 칠해요
+        int[] tc = Config.toneColors(cfg.tone, isNight);
+        boolean forced = cfg.tone != 0;
 
         // 바탕: 모서리와 비침
         int alpha = Config.BG_ALPHA[Config.clamp(cfg.bg, Config.BG_ALPHA.length)];
         v.setImageViewResource(R.id.bg, BG[Config.clamp(cfg.round, BG.length)]);
         v.setInt(R.id.bg, "setImageAlpha", alpha);
         v.setViewVisibility(R.id.bg, alpha == 0 ? View.GONE : View.VISIBLE);
+        if (forced) v.setInt(R.id.bg, "setColorFilter", tc[0]);
 
         // 위쪽 줄
         v.setViewVisibility(R.id.header, cfg.header ? View.VISIBLE : View.GONE);
         v.setTextViewText(R.id.date, new SimpleDateFormat("M월 d일 (E)", Locale.KOREAN).format(new Date()));
         size(v, R.id.brand, t + 2f);
-        size(v, R.id.dot, t + 2f);
         size(v, R.id.date, Math.max(10f, t - 1f));
         size(v, R.id.refresh, t + 6f);
-        textColor(v, R.id.brand, tDay, tNight, isNight);
+        if (forced) {
+            for (int tv : new int[]{R.id.brand, R.id.date, R.id.refresh, R.id.status, R.id.empty}) v.setTextColor(tv, tv == R.id.brand ? tc[2] : tc[3]);
+            v.setInt(R.id.edit, "setColorFilter", tc[3]);
+        }
 
         // 칸들
         Map<String, Rows.Panel> panels = on || preview ? safePanels(c, preview) : new HashMap<>();
@@ -178,8 +193,8 @@ final class Render {
         boolean any = row > 0;
         v.setViewVisibility(R.id.empty, any ? View.GONE : View.VISIBLE);
         size(v, R.id.empty, t + 1f);
-        v.setTextViewText(R.id.empty, !on ? "MY BASE → 나 → 위젯 연결을 눌러 주세요"
-                : vis.isEmpty() && !cfg.panels.isEmpty() && !panels.isEmpty() ? "보이는 칸이 없어요. 위젯 앱 → 위젯 꾸미기에서 칸을 켜 주세요"
+        v.setTextViewText(R.id.empty, !on ? "눌러서 위젯을 Pawddy 계정에 연결해 주세요"
+                : vis.isEmpty() && !cfg.panels.isEmpty() && !panels.isEmpty() ? "보이는 칸이 없어요. 연필을 눌러 칸을 켜 주세요"
                 : "↻ 를 눌러 새로 고쳐 주세요");
 
         // 아래 줄: 상태 (위쪽 줄을 숨기면 문제가 있을 때만)
@@ -219,6 +234,10 @@ final class Render {
 
         // 누르면
         v.setOnClickPendingIntent(R.id.header, open(c, "", 1));
+        Intent ed = new Intent(c, SettingsActivity.class).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
+                .setData(Uri.parse("mybasewidget://edit/" + id)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        v.setOnClickPendingIntent(R.id.edit, PendingIntent.getActivity(c, 2000 + Math.max(0, id), ed,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
         if (on) {
             v.setOnClickPendingIntent(R.id.refresh, broadcast(c, WidgetProvider.ACTION_REFRESH, 6));
             v.setOnClickPendingIntent(R.id.status, broadcast(c, WidgetProvider.ACTION_REFRESH, 7));
@@ -237,10 +256,12 @@ final class Render {
         int box = SLOT[slot], title = SLOT_T[slot], list = SLOT_L[slot];
         v.setViewVisibility(box, View.VISIBLE);
         int style = Config.clamp(cfg.panel, Config.PANEL_NAMES.length), r = Config.clamp(cfg.round, 3);
-        v.setInt(box, "setBackgroundResource", style < PANEL.length ? PANEL[style][r] : 0);
+        int[][] set = cfg.tone == 0 ? null : TONE_PANEL[Config.clamp(cfg.tone, 4) - 1];
+        v.setInt(box, "setBackgroundResource", style < PANEL.length ? (set == null ? PANEL[style][r] : set[style][r]) : 0);
         v.setTextViewText(title, pn.title);
         size(v, title, Math.max(9f, cfg.text() - 2f));
-        textColor(v, title, cfg.titleColor(false), cfg.titleColor(true), isNight);
+        if (cfg.tone == 0) textColor(v, title, cfg.titleColor(false), cfg.titleColor(true), isNight);
+        else textColor(v, title, cfg.titleColor(cfg.tone == 3), cfg.titleColor(cfg.tone == 3), isNight);
         if (pn.ko) v.setOnClickPendingIntent(title, koNext(c, 40));
         else v.setOnClickPendingIntent(title, open(c, pn.hash, 30 + slot));
         if (inline() || preview) {
@@ -277,29 +298,14 @@ final class Render {
         return PendingIntent.getActivity(c, req, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
-    /** 홈 화면에 설치한 MY BASE 앱(WebAPK)이 있으면 그 앱으로 열어요. */
+    /** Pawddy 의 그 화면을 이 앱(꽉 찬 화면)으로 열어요. */
     static Intent siteIntent(Context c, String hash) {
-        Uri uri = Uri.parse(Data.SITE + hash);
-        Intent i = new Intent(Intent.ACTION_VIEW, uri);
-        i.addCategory(Intent.CATEGORY_BROWSABLE);
-        try {
-            List<ResolveInfo> list = c.getPackageManager().queryIntentActivities(i, PackageManager.MATCH_ALL);
-            for (ResolveInfo ri : list) {
-                String pkg = ri.activityInfo == null ? "" : ri.activityInfo.packageName;
-                if (pkg.contains("webapk")) {
-                    i.setPackage(pkg);
-                    break;
-                }
-            }
-        } catch (RuntimeException ignored) {
-        }
-        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-        return i;
+        return MainActivity.open(c, hash);
     }
 
     private static PendingIntent open(Context c, String hash, int req) {
         if (hash != null && hash.startsWith("app:")) {
-            Intent i = new Intent(c, MainActivity.class).putExtra(MainActivity.EXTRA_TAB, "app:log".equals(hash) ? 2 : 1)
+            Intent i = new Intent(c, ExtrasActivity.class).putExtra(ExtrasActivity.EXTRA_TAB, "app:log".equals(hash) ? 2 : 1)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             return PendingIntent.getActivity(c, req, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         }
@@ -308,7 +314,7 @@ final class Render {
     }
 
     private static PendingIntent openApp(Context c, int req) {
-        Intent i = new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        Intent i = new Intent(c, ExtrasActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         return PendingIntent.getActivity(c, req, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 

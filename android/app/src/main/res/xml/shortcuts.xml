@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 앱 아이콘을 꾹 누르면 나오는 바로가기 -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="widgets"
+        android:enabled="true"
+        android:icon="@drawable/sc_widget"
+        android:shortcutShortLabel="@string/sc_widget_short">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="mybasewidget://extras/widgets"
+            android:targetClass="io.github.jejubadang28.mybasewidget.ExtrasActivity"
+            android:targetPackage="io.github.jejubadang28.mybasewidget" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="alarm"
+        android:enabled="true"
+        android:icon="@drawable/sc_alarm"
+        android:shortcutShortLabel="@string/sc_alarm_short">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="mybasewidget://extras/alarm"
+            android:targetClass="io.github.jejubadang28.mybasewidget.ExtrasActivity"
+            android:targetPackage="io.github.jejubadang28.mybasewidget" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="pin"
+        android:enabled="true"
+        android:icon="@drawable/sc_pin"
+        android:shortcutShortLabel="@string/sc_pin_short">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="mybasewidget://extras/pin"
+            android:targetClass="io.github.jejubadang28.mybasewidget.ExtrasActivity"
+            android:targetPackage="io.github.jejubadang28.mybasewidget" />
+    </shortcut>
+</shortcuts>
