@@ -72,13 +72,14 @@ tap "Buy milk and eggs"; shot 16-memo-checked 3
 tap "Call grandma at 7 고치기"; shot 17-memo-edit 4
 tap "꾹 눌러 지우기" 300; shot 18-memo-hold-short 1
 tap "꾹 눌러 지우기" 1200; shot 19-memo-deleted 3
-tap "일정 보기"; shot 20-tab-sched 3
-tap "캘린더 보기"; shot 21-tab-cal 3
+tap "일정"; shot 20-tab-sched 3
+tap "캘린더"; shot 21-tab-cal 3
 tap "다음 달"; shot 22-tab-cal-next 3
-tap "메모 보기"; sleep 2
+tap "메모"; sleep 2
 adb shell cmd uimode night yes; shot 23-tab-night 6
 adb shell cmd uimode night no; sleep 3
 timeout 40 adb shell am start -W -n $P/.MainActivity; shot 11-launch 10
+adb shell dumpsys package $P | grep -iE "DelegationService|NotificationPermission" > shots/services.txt || true
 adb logcat -d -s AndroidRuntime:E > shots/crash.txt || true
 adb logcat -d | grep -iE "RemoteViews|AppWidget|mybasewidget|ListView|RemoteCollection" | tail -200 > shots/log.txt || true
 ls -la shots
