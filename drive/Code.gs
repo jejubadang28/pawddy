@@ -40,7 +40,7 @@ const INBOX_PER_HOUR = 40;                  // 한 시간에 받을 수 있는 �
 const INBOX_PER_DAY = 60;                   // 하루에 받을 수 있는 파일 수
 const INBOX_DAY_BYTES = 300 * 1024 * 1024;  // 하루에 받을 수 있는 크기 합 (드라이브가 차서 기록 저장이 멈추지 않게)
 const FETCH_MAX = 25 * 1024 * 1024;         // 친구가 비공개 파일을 열 때 한 번에 받을 수 있는 크기
-const CODE_VERSION = 10;                     // 사이트가 '새 코드를 붙여 넣었는지' 알아보는 번호
+const CODE_VERSION = 11;                     // 사이트가 '새 코드를 붙여 넣었는지' 알아보는 번호
 
 // KEY: 코드에 적은 것이 있으면 그것, 없으면 스크립트 속성 DRIVE_KEY
 function key_() {
@@ -254,6 +254,9 @@ function route_(p) {
     case 'diaryPut':
       // 위젯 앱의 '다이어리 바로 쓰기': 그날 일기 한 칸만 합쳐 넣어요(다른 기록은 그대로)
       return withLock_(function () { return diaryPut_(who, p); });
+    case 'todoPut':
+      // 위젯의 메모 넣기·고치기·체크·지우기: 메모 목록만 한 칸씩 바꿔요(다른 기록은 그대로)
+      return withLock_(function () { return todoPut_(who, p); });
     default:
       return { ok: false, error: '모르는 요청이에요' };
   }
@@ -281,6 +284,36 @@ function diaryPut_(who, p) {
   data._t = Date.now();   // 사이트가 '더 새 기록'으로 알고 다시 불러와요
   writeText_(folder, name, JSON.stringify(data));
   return { ok: true, at: cur.at };
+}
+
+// 메모 한 칸 바꾸기. ops = [{op:'add'|'set'|'del', at, text, done}] — at(만든 시각)으로 메모를 찾아요.
+function todoPut_(who, p) {
+  const ops = Array.isArray(p.ops) ? p.ops.slice(0, 50) : [];
+  if (!ops.length) return { ok: true };
+  const folder = folder_('기록'), name = dataName_(who);
+  const f = findFile_(folder, name);
+  const text = f ? f.getBlob().getDataAsString('UTF-8') : '';
+  const data = text ? JSON.parse(text) : {};
+  const list = Array.isArray(data.todos) ? data.todos : [];
+  ops.forEach(function (o) {
+    if (!o || typeof o !== 'object') return;
+    const at = Number(o.at) || 0;
+    const i = list.findIndex(function (t) { return t && Number(t.at) === at; });
+    if (o.op === 'add') {
+      const t = String(o.text || '').trim().slice(0, 2000);
+      if (!t || i !== -1) return;
+      list.unshift({ text: t, at: at || Date.now() });
+    } else if (o.op === 'set' && i !== -1) {
+      if (typeof o.text === 'string' && o.text.trim()) list[i].text = o.text.trim().slice(0, 2000);
+      if (typeof o.done === 'boolean') { if (o.done) { list[i].done = true; list[i].doneAt = Date.now(); } else { delete list[i].done; delete list[i].doneAt; } }
+    } else if (o.op === 'del' && i !== -1) {
+      list.splice(i, 1);
+    }
+  });
+  data.todos = list;
+  data._t = Date.now();   // 사이트가 '더 새 기록'으로 알고 다시 불러와요
+  writeText_(folder, name, JSON.stringify(data));
+  return { ok: true, n: list.length };
 }
 
 // 주인의 MB 캘린더 일정을 'MY BASE 읽기 기록' 폴더에 calendar.json 으로 올려요.
@@ -343,7 +376,7 @@ function testRebuild() {
 // ===== 구글 로그인과 계정 =====
 // 친구 계정이 할 수 있는 일: true 는 늘, 문자열·배열은 그 메뉴를 허락받았을 때만
 const FRIEND_CAN = {
-  ping: true, me: true, logout: true, load: true, save: true, shared: true, widgetToken: true, diaryPut: true,
+  ping: true, me: true, logout: true, load: true, save: true, shared: true, widgetToken: true, diaryPut: true, todoPut: true,
   readings: 'reading',
   list: ['files', 'slides'], get: ['files', 'slides'], fetch: ['files', 'slides'], upload: ['files', 'slides'], siteKey: 'slides',
   tt: 'calendar', schoolFind: 'calendar', schoolClasses: 'calendar'

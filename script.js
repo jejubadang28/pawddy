@@ -542,6 +542,8 @@
     var empty = document.getElementById('file-empty');
     var kind = 'all';
     applyFiles = function () {
+      if (fsel && fsel.on) fsel.decorate();
+      if (typeof fselSync === 'function' && fsel) fselSync();
       var q = (search.value || '').trim().toLowerCase();
       var shown = 0;
       fileList.querySelectorAll('li').forEach(function (li) {
@@ -557,6 +559,90 @@
         : canUpload('files') ? '자료실이 비어 있어요. 올리기로 첫 파일을 넣어 보세요.' : '자료실이 아직 비어 있어요.';
     };
     search.addEventListener('input', applyFiles);
+
+    /* 골라서 지우기(주인만): 드라이브에 있는 파일을 여러 개 골라 한 번에 휴지통으로 옮겨요.
+       '모두 고르기' 한 번이면 전부 지울 수 있어요. 사이트에 들어 있는 파일은 여기서 못 지워요. */
+    var fsel = { on: false, picked: {} };
+    var fselBtn = document.getElementById('file-select'), fselBar = document.getElementById('fsel-bar');
+    function delFiles() { return driveFiles.concat(driveInbox).filter(function (f) { return f.drive && f.driveId; }); }
+    function fselSync() {
+      if (fselBtn) fselBtn.hidden = !(OWNER && driveOn && delFiles().length) || fsel.on;
+      if (!fselBar) return;
+      var n = Object.keys(fsel.picked).length, all = delFiles().length;
+      document.getElementById('fsel-n').textContent = n + '개 골랐어요';
+      document.getElementById('fsel-del').disabled = n === 0;
+      document.getElementById('fsel-all').textContent = n && n === all ? '모두 풀기' : '모두 고르기';
+    }
+    fsel.decorate = function () {
+      var byId = {}; delFiles().forEach(function (f) { byId[f.id] = f; });
+      fileList.querySelectorAll('li').forEach(function (li) {
+        var f = byId[li.id], row = li.querySelector('.frow'); if (!row) return;
+        li.classList.toggle('no-pick', !f);
+        if (!f || row.querySelector('.fpick')) return;
+        var lab = el('label', 'fpick'), box = el('input'); box.type = 'checkbox';
+        box.checked = !!fsel.picked[f.id];
+        box.setAttribute('aria-label', f.name + ' 고르기');
+        box.addEventListener('change', function () {
+          if (box.checked) fsel.picked[f.id] = true; else delete fsel.picked[f.id];
+          li.classList.toggle('picked', box.checked); fselSync();
+        });
+        li.classList.toggle('picked', box.checked);
+        lab.appendChild(box); row.insertBefore(lab, row.firstChild);
+      });
+    };
+    function fselStart() {
+      fsel.on = true; fsel.picked = {};
+      fileList.classList.add('selecting'); fselBar.hidden = false;
+      renderFiles(); fselSync();
+      var first = fileList.querySelector('.fpick input'); if (first) first.focus({ preventScroll: true });
+    }
+    function fselStop() {
+      fsel.on = false; fsel.picked = {};
+      fileList.classList.remove('selecting'); fselBar.hidden = true;
+      renderFiles(); fselSync();
+      if (fselBtn && !fselBtn.hidden) fselBtn.focus({ preventScroll: true });
+    }
+    if (fselBtn && fselBar) {
+      fselBtn.addEventListener('click', fselStart);
+      document.getElementById('fsel-cancel').addEventListener('click', fselStop);
+      document.getElementById('fsel-all').addEventListener('click', function () {
+        var all = delFiles(), every = all.length && Object.keys(fsel.picked).length === all.length;
+        fsel.picked = {};
+        if (!every) all.forEach(function (f) { fsel.picked[f.id] = true; });
+        fileList.querySelectorAll('.fpick input').forEach(function (b) { var li = b.closest('li'); b.checked = !!fsel.picked[li.id]; li.classList.toggle('picked', b.checked); });
+        fselSync();
+      });
+      // 고르는 동안은 줄을 눌러도 파일이 열리지 않고 골라져요
+      fileList.addEventListener('click', function (e) {
+        if (!fsel.on) return;
+        var li = e.target.closest('li'); if (!li || e.target.closest('.fpick')) return;
+        e.preventDefault(); e.stopPropagation();
+        var b = li.querySelector('.fpick input'); if (!b) return;
+        b.checked = !b.checked; b.dispatchEvent(new Event('change'));
+      }, true);
+      document.getElementById('fsel-del').addEventListener('click', function () {
+        var ids = Object.keys(fsel.picked), files = delFiles().filter(function (f) { return fsel.picked[f.id]; });
+        if (!files.length) return;
+        askChoice('파일 지우기', '고른 파일 ' + files.length + '개를 지울까요?', [{ label: files.length === delFiles().length ? '모두 지우기' : files.length + '개 지우기',
+          sub: '드라이브 휴지통으로 옮겨요. 30일 안에는 드라이브에서 되살릴 수 있어요', danger: true, run: function () {
+          var gone = [], fail = 0, i = 0;
+          document.getElementById('fsel-del').disabled = true;
+          (function next() {
+            if (i >= files.length) {
+              driveFiles = driveFiles.filter(function (x) { return gone.indexOf(x) === -1; });
+              driveInbox = driveInbox.filter(function (x) { return gone.indexOf(x) === -1; });
+              fselStop(); updateCounts(); renderGlance();
+              toast(fail ? gone.length + '개를 지웠어요. ' + fail + '개는 못 지웠어요' : '파일 ' + gone.length + '개를 지웠어요', 4000);
+              return;
+            }
+            var f = files[i++];
+            toast('지우는 중 ' + i + ' / ' + files.length, 60000);
+            drive('remove', { id: f.driveId }).then(function () { gone.push(f); }, function () { fail++; }).then(next);
+          })();
+        } }]);
+      });
+    }
+    fselSync();
     document.querySelectorAll('[data-file-filter] button').forEach(function (b, _, all) {
       b.addEventListener('click', function () {
         kind = b.getAttribute('data-f');
@@ -5057,7 +5143,8 @@
     var moreBtn = document.getElementById('items-more');
     var showAll = false, SHOW = 3;
     var items = [];
-    // 예전에 따로 있던 메모와 할 일을 한 목록으로 합쳐요 (끝낸 일은 빼요).
+    var clearBtn = document.getElementById('items-clear'), itemsHint = document.getElementById('items-hint');
+    // 예전에 따로 있던 메모와 할 일을 한 목록으로 합쳐요. 체크한 메모는 지울 때까지 줄을 그어 남겨요.
     function loadItems() {
       var list = Array.isArray(store.todos) ? store.todos : [];
       var changed = false;
@@ -5065,38 +5152,92 @@
         list = store.memos.map(function (m) { return { text: m.text, at: m.at || Date.now() }; }).concat(list);
         delete store.memos; changed = true;
       }
-      var open = list.filter(function (t) { return t && t.text && !t.done; });
-      if (open.length !== list.length) changed = true;
-      items = open;
+      var ok = list.filter(function (t) { return t && t.text; });
+      if (ok.length !== list.length) changed = true;
+      items = ok;
       store.todos = items;
       if (changed) saveStore();
     }
     function saveItems() { store.todos = items; saveStore(); syncShade(); }
+    function openItems() { return items.filter(function (t) { return !t.done; }); }
+    // 체크해도 자리는 그대로예요(눌렀는데 사라지면 지운 것처럼 보여서). 지울 때까지 줄을 그어 남겨요.
+    function ordered() { return items.slice(); }
+    function removeItems(gone, msg) {
+      var before = items.slice();
+      items = items.filter(function (t) { return gone.indexOf(t) === -1; });
+      saveItems(); renderItems(); syncPins();
+      toast(msg, 6000, { label: '되돌리기', run: function () { items = before; saveItems(); renderItems(); syncPins(); } });
+    }
+    /* 꾹 누르기(0.5초): 줄에 지워지는 표시가 차오르고, 다 차면 지워요(되돌리기 있음). 움직이거나 떼면 그만둬요. */
+    var HOLD = 500, swallowClick = false;
+    function holdToDelete(li, t) {
+      var timer = null, sx = 0, sy = 0;
+      function stop() { if (timer) { clearTimeout(timer); timer = null; } li.classList.remove('holding'); }
+      li.addEventListener('pointerdown', function (e) {
+        if (e.button !== undefined && e.button !== 0) return;
+        sx = e.clientX; sy = e.clientY; swallowClick = false;
+        li.classList.add('holding');
+        timer = setTimeout(function () {
+          timer = null; li.classList.remove('holding'); swallowClick = true;
+          try { if (navigator.vibrate) navigator.vibrate(15); } catch (err) {}
+          li.classList.add('leaving');
+          setTimeout(function () { removeItems([t], '메모를 지웠어요'); }, still ? 0 : 180);
+        }, HOLD);
+      });
+      li.addEventListener('pointermove', function (e) { if (timer && (Math.abs(e.clientX - sx) > 10 || Math.abs(e.clientY - sy) > 10)) stop(); });
+      ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) { li.addEventListener(ev, stop); });
+      // 길게 누르면 뜨는 기본 메뉴(복사 등)는 막아요. 마우스 오른쪽 단추도 지우기로 써요.
+      li.addEventListener('contextmenu', function (e) {
+        e.preventDefault();
+        if (e.pointerType === 'touch' || swallowClick) return;
+        stop(); removeItems([t], '메모를 지웠어요');
+      });
+    }
     function renderItems(fresh) {
       itemList.textContent = '';
-      var shown = showAll ? items : items.slice(0, SHOW);
+      var all = ordered(), open = openItems().length;
+      var shown = showAll ? all : all.slice(0, SHOW);
       shown.forEach(function (t) {
-        var li = el('li', fresh === t ? 'new' : '');
-        var b = el('button', 'check-btn'); b.type = 'button'; b.setAttribute('aria-label', t.text + ' 끝내기'); b.appendChild(el('span'));
+        var li = el('li', (fresh === t ? 'new' : '') + (t.done ? ' done' : ''));
+        var b = el('button', 'check-btn' + (t.done ? ' on' : '')); b.type = 'button';
+        b.setAttribute('aria-pressed', t.done ? 'true' : 'false');
+        b.setAttribute('aria-label', t.text + (t.done ? ' 체크 풀기' : ' 체크하기') + ', 지우려면 Delete 키');
+        b.appendChild(el('span'));
         b.addEventListener('click', function () {
-          b.classList.add('on'); li.classList.add('leaving');
-          var at = items.indexOf(t);
-          setTimeout(function () {
-            items.splice(items.indexOf(t), 1); saveItems(); renderItems(); syncPins();
-            toast('끝냈어요', 5000, { label: '되돌리기', run: function () { items.splice(Math.min(at, items.length), 0, t); saveItems(); renderItems(t); syncPins(); } });
-          }, still ? 0 : 220);
+          if (swallowClick) { swallowClick = false; return; }
+          t.done = !t.done;
+          if (t.done) t.doneAt = Date.now(); else delete t.doneAt;
+          b.classList.toggle('on', t.done); li.classList.toggle('done', t.done);
+          b.setAttribute('aria-pressed', t.done ? 'true' : 'false');
+          saveItems(); syncPins();
+          var open = openItems().length, hmh = document.getElementById('hm-h'); if (hmh) hmh.textContent = open ? '메모 ' + open : '메모';
+          renderGreet();
         });
+        b.addEventListener('keydown', function (e) {
+          if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); removeItems([t], '메모를 지웠어요'); }
+        });
+        li.setAttribute('data-at', String(t.at || ''));
         li.appendChild(b);
         li.appendChild(el('span', 'tx', t.text));
+        holdToDelete(li, t);
         itemList.appendChild(li);
       });
       if (!items.length) itemList.appendChild(el('li', 'muted empty', '위 칸에 적으면 여기 모여요'));
-      var hmh = document.getElementById('hm-h'); if (hmh) hmh.textContent = items.length ? '메모 ' + items.length : '메모';
-      var extra = items.length - SHOW;
+      var hmh = document.getElementById('hm-h'); if (hmh) hmh.textContent = open ? '메모 ' + open : '메모';
+      var extra = all.length - SHOW;
       moreBtn.hidden = extra <= 0;
       moreBtn.textContent = showAll ? '접기' : extra + '개 더 보기';
+      if (clearBtn) clearBtn.hidden = !items.length;
+      if (itemsHint) itemsHint.hidden = !items.length;
       renderGreet();
     }
+    if (clearBtn) clearBtn.addEventListener('click', function () {
+      var done = items.filter(function (t) { return t.done; });
+      var opts = [];
+      if (done.length && done.length < items.length) opts.push({ label: '체크한 메모만 지우기', sub: done.length + '개', danger: true, run: function () { removeItems(done, '체크한 메모 ' + done.length + '개를 지웠어요'); } });
+      opts.push({ label: '메모 모두 지우기', sub: items.length + '개 모두', danger: true, run: function () { removeItems(items.slice(), '메모 ' + items.length + '개를 모두 지웠어요'); } });
+      askChoice('메모 지우기', '지운 뒤 잠깐 동안은 되돌릴 수 있어요.', opts);
+    });
     capForm.addEventListener('submit', function (e) {
       e.preventDefault();
       var text = capIn.value.trim();
@@ -5109,10 +5250,11 @@
 
     /* 알림창: 남은 메모를 모두 알림 하나에 목록으로 보여 줘요. 메모를 끝내면 목록에서 빠져요. */
     shadeProviders.push(function () {
-      if (!items.length) return {};
-      var lines = items.slice(0, 10).map(function (t) { return '• ' + t.text.slice(0, 120); });
-      if (items.length > 10) lines.push('… 외 ' + (items.length - 10) + '개');
-      return { 'memo-list': { title: '메모 ' + items.length + '개', body: lines.join('\n'), url: './' } };
+      var open = openItems();
+      if (!open.length) return {};
+      var lines = open.slice(0, 10).map(function (t) { return '• ' + t.text.slice(0, 120); });
+      if (open.length > 10) lines.push('… 외 ' + (open.length - 10) + '개');
+      return { 'memo-list': { title: '메모 ' + open.length + '개', body: lines.join('\n'), url: './' } };
     });
     function syncPins() { return syncShade(); }
     try { localStorage.removeItem('mybase-pins'); } catch (e) {}

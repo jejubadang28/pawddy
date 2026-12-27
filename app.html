@@ -118,8 +118,12 @@
           <div class="today-links" id="today-links"></div>
         </section>
         <section class="card hg-memo" aria-labelledby="hm-h">
-          <h2 class="card-h" id="hm-h">메모</h2>
+          <div class="hm-top">
+            <h2 class="card-h" id="hm-h">메모</h2>
+            <button class="text-btn small danger" type="button" id="items-clear" hidden>다 지우기</button>
+          </div>
           <ul class="items" id="items" aria-label="할 일과 메모"></ul>
+          <p class="items-hint" id="items-hint" hidden>누르면 체크, 꾹 누르면 지워요</p>
           <button class="text-btn" type="button" id="items-more" hidden></button>
         </section>
       </div>
@@ -447,8 +451,14 @@
       <div class="q-bar" aria-hidden="true"><i id="q-fill"></i></div>
       <p class="muted center" id="q-text"></p>
     </div>
-    <div class="center-actions tight"><button class="text-btn" type="button" id="inbox-open" hidden>파일 받기 링크</button></div>
+    <div class="center-actions tight"><button class="text-btn" type="button" id="inbox-open" hidden>파일 받기 링크</button><button class="text-btn" type="button" id="file-select" hidden>골라서 지우기</button></div>
     <ul class="list" id="file-list"></ul>
+    <div class="fsel-bar" id="fsel-bar" role="region" aria-label="고른 파일" hidden>
+      <span class="fsel-n" id="fsel-n" aria-live="polite">0개 골랐어요</span>
+      <button class="text-btn small" type="button" id="fsel-all">모두 고르기</button>
+      <button class="btn danger-fill" type="button" id="fsel-del" disabled>지우기</button>
+      <button class="text-btn small" type="button" id="fsel-cancel">그만</button>
+    </div>
     <div class="podi-empty" id="file-empty" hidden>
       <div class="podi p-box ears blink" style="--podi-size: 150px" role="img" aria-label="빈 상자 안에 쏙 들어간 포디"><i class="body"></i><i class="ear l"></i><i class="ear r"></i><i class="open"></i><i class="shut"></i></div>
       <p id="file-empty-t"></p>

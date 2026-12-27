@@ -285,6 +285,18 @@ svg { flex: none; }
 .check-btn:hover span { border-color: var(--link); }
 .check-btn.on span { border-color: transparent; border-radius: 50%; background-color: var(--tint); background-image: url(podi/paw.png); background-size: 19px 19px; }
 .items .tx { flex: 1; min-width: 0; font-size: 15px; line-height: 1.5; padding: 11px 0 10px; }
+/* 체크한 메모: 줄 긋고 흐리게(지울 때까지 남아요). 꾹 누르는 동안 지워지는 표시가 왼쪽부터 차요. */
+.items li { position: relative; overflow: hidden; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: pan-y; }
+.items li.done .tx { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--line2); }
+.items li::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--danger-bg); opacity: .9; transform: scaleX(0); transform-origin: left center; pointer-events: none; z-index: -1; }
+.items li { isolation: isolate; }
+.items li.holding::after { animation: hold-fill .5s linear forwards; }
+@keyframes hold-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@media (prefers-reduced-motion: reduce) { .items li.holding::after { animation: none; transform: scaleX(1); } }
+.hm-top { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-bottom: 6px; }
+.hm-top .card-h { margin-bottom: 0; }
+#items-clear { flex: none; min-height: 36px; margin-right: -8px; padding: 0 8px; font-size: 13px; }
+.items-hint { margin: 4px 4px 0; font-size: 12px; line-height: 1.5; color: var(--muted); word-break: keep-all; }
 #items-more { margin-top: 2px; font-size: 14px; }
 .paw-track { display: flex; flex-wrap: wrap; gap: 4px; margin: 2px 4px 4px; }
 .paw-track i { width: 22px; height: 22px; background: url(podi/paw.png) no-repeat center / contain; }
@@ -1464,3 +1476,16 @@ body { overflow-x: clip; }
 .podi-empty[hidden] { display: none; }
 .podi-empty p { max-width: 280px; font-size: 15px; line-height: 1.55; color: var(--ink2); }
 .list li.podi-empty { background: none; box-shadow: none; }
+
+/* 자료실 골라서 지우기 */
+.list.selecting { padding-bottom: 88px; }
+.list.selecting .share-btn { display: none; }
+.list.selecting li { cursor: pointer; }
+.list.selecting li.no-pick { opacity: .45; }
+.list.selecting li.picked .frow { background: var(--danger-bg); }
+.fpick { flex: none; width: 44px; height: 44px; margin: -8px -6px -8px -8px; display: grid; place-items: center; cursor: pointer; }
+.fpick input { width: 22px; height: 22px; margin: 0; accent-color: var(--danger); cursor: pointer; }
+.fsel-bar { position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 40; transform: translateX(-50%); width: min(520px, calc(100% - 24px)); box-sizing: border-box; display: flex; align-items: center; gap: 4px; padding: 8px 8px 8px 18px; border-radius: 24px; background: var(--surface); box-shadow: 0 6px 24px rgba(60,47,47,.18), 0 0 0 1px var(--line); }
+.fsel-n { flex: 1; min-width: 0; font-size: 14px; font-weight: 600; white-space: nowrap; }
+.btn.danger-fill { min-height: 40px; padding: 0 16px; border-color: transparent; background: var(--danger); color: var(--surface); }
+.btn.danger-fill:disabled { opacity: .4; }
