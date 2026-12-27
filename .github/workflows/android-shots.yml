@@ -58,6 +58,7 @@ jobs:
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
           git checkout --orphan shots-tmp
           git rm -rf -q . || true
+          git clean -fdxq
           cp -r /tmp/out/. .
           git add -A
           git commit -q -m "시험 화면 ${GITHUB_SHA::7}"

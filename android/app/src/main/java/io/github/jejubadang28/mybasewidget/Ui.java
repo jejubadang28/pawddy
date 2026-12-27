@@ -57,7 +57,13 @@ final class Ui {
         t.setTextColor(color);
         if (bold) t.setTypeface(Typeface.DEFAULT_BOLD);
         t.setLineSpacing(0, 1.25f);
+        keepWords(t);
         return t;
+    }
+
+    /** 우리말을 낱말(어절) 단위로 줄바꿈해요 (안드로이드 13 이상, 사이트의 word-break: keep-all 과 같아요) */
+    static void keepWords(TextView t) {
+        if (android.os.Build.VERSION.SDK_INT >= 33) t.setLineBreakWordStyle(android.graphics.text.LineBreakConfig.LINE_BREAK_WORD_STYLE_PHRASE);
     }
 
     static Button button(Context c, String s, int bg, int fg, View.OnClickListener l) {

@@ -381,6 +381,7 @@ public class SettingsActivity extends Activity {
         t.setTextSize(sp);
         t.setTextColor(color);
         t.setLineSpacing(0, 1.2f);
+        Ui.keepWords(t);
         return t;
     }
 }

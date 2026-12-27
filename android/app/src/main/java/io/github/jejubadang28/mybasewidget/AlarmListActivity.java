@@ -59,10 +59,11 @@ public class AlarmListActivity extends Activity {
         LinearLayout hr = Ui.row(this);
         LinearLayout ht = Ui.col(this);
         String nx = Alarms.nextLine(this);
+        List<Alarms.Alarm> list0 = Alarms.load(this);
         ht.addView(Ui.text(this, "다음 알람", 13, Ui.GREY, false));
         TextView big = Ui.text(this, nx.isEmpty() ? "없어요" : nx, nx.length() > 12 ? 22 : 30, Ui.INK, true);
         ht.addView(big, Ui.full(this, 2));
-        if (nx.isEmpty()) ht.addView(Ui.text(this, "켜 둔 알람이 없어요. ＋ 로 만들어요.", 13, Ui.GREY, false), Ui.full(this, 2));
+        if (nx.isEmpty()) ht.addView(Ui.text(this, list0.isEmpty() ? "아직 알람이 없어요. ＋ 로 만들어요." : "켜 둔 알람이 없어요.", 13, Ui.GREY, false), Ui.full(this, 2));
         hr.addView(ht, Ui.weight(this, 1, 0));
         hr.addView(Ui.podi(this, R.drawable.podi_box, 96, "상자 속 포디"));
         hero.addView(hr);
@@ -86,7 +87,6 @@ public class AlarmListActivity extends Activity {
 
         List<Alarms.Alarm> list = Alarms.load(this);
         for (final Alarms.Alarm a : list) box.addView(card(a), Ui.full(this, 12));
-        if (list.isEmpty()) box.addView(Ui.text(this, "아직 알람이 없어요. 아래에서 만들어요.", 14, Ui.GREY, false), Ui.full(this, 16));
 
         LinearLayout info = Ui.card(this, Ui.SAND);
         info.addView(Ui.text(this, "오늘의 문제는 알람 대신 위젯 '오늘 할 때' 칸에 시간이 떠요. Pawddy 캘린더를 보고 그날 빈 시간을 골라요.", 13, Ui.GREY, false));
