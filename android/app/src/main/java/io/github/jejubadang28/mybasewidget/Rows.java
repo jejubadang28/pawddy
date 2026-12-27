@@ -395,11 +395,11 @@ final class Rows {
         }
     }
 
-    private static boolean allDay(JSONObject ev) {
+    static boolean allDay(JSONObject ev) {
         return ev.optString("start", "").isEmpty();   // 사이트: 시작 시간이 없으면 종일
     }
 
-    private static List<JSONObject> eventsOn(JSONArray evs, LocalDate d) {
+    static List<JSONObject> eventsOn(JSONArray evs, LocalDate d) {
         List<JSONObject> list = new ArrayList<>();
         for (int i = 0; i < evs.length(); i++) {
             JSONObject e = evs.optJSONObject(i);
@@ -413,7 +413,7 @@ final class Rows {
         return list;
     }
 
-    private static String evBody(JSONObject e) {
+    static String evBody(JSONObject e) {
         String loc = e.optString("location", "");
         return e.optString("title", "(제목 없음)") + (loc.isEmpty() ? "" : " · " + loc);
     }
@@ -469,7 +469,7 @@ final class Rows {
     }
 
     /** 그날 일정들: 한 줄에 하나, 시간은 굵게 */
-    private static CharSequence dayBody(List<JSONObject> list) {
+    static CharSequence dayBody(List<JSONObject> list) {
         if (list.isEmpty()) return "일정 없어요";
         SpannableStringBuilder sb = new SpannableStringBuilder();
         for (JSONObject e : list) {
@@ -648,15 +648,17 @@ final class Rows {
 
     // ---------- 메모 (한 줄에 하나씩) ----------
     private static Panel memos(JSONObject store) {
-        JSONArray todos = store.optJSONArray("todos");
-        if (todos == null || todos.length() == 0) return null;
+        JSONArray todos = Data.todos(store);
         Panel pn = new Panel();
-        pn.title = "메모 " + todos.length() + "개";
         for (int i = 0; i < todos.length(); i++) {
-            Row r = row("", todos.optString(i), "");
+            JSONObject t = todos.optJSONObject(i);
+            if (t == null || t.optBoolean("done")) continue;
+            Row r = row("", t.optString("text"), "");
             r.check = 1;
             pn.rows.add(r);
         }
+        if (pn.rows.isEmpty()) return null;
+        pn.title = "메모 " + pn.rows.size() + "개";
         return pn;
     }
 

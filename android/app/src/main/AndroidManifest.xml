@@ -146,6 +146,32 @@
                 android:resource="@xml/widget_info" />
         </receiver>
 
+        <!-- 앱처럼 쓰는 위젯(메모·일정·캘린더 탭) -->
+        <receiver
+            android:name=".TabWidget"
+            android:exported="false"
+            android:label="@string/tw_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/tab_widget_info" />
+        </receiver>
+
+        <service
+            android:name=".TabService"
+            android:exported="false"
+            android:permission="android.permission.BIND_REMOTEVIEWS" />
+
+        <activity
+            android:name=".MemoActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:taskAffinity=".memo"
+            android:theme="@style/Theme.Pawddy.Sheet"
+            android:windowSoftInputMode="adjustResize|stateHidden" />
+
         <!-- 업데이트 결과, 업데이트된 뒤 위젯 다시 그리기 -->
         <receiver
             android:name=".Updater$UpdateReceiver"

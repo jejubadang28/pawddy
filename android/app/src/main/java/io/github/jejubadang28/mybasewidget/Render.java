@@ -59,6 +59,7 @@ final class Render {
     }
 
     static void updateAll(Context c) {
+        TabWidget.updateAll(c);   // 앱처럼 쓰는 새 위젯도 같이
         AppWidgetManager m = AppWidgetManager.getInstance(c);
         int[] ids = ids(c);
         if (ids.length == 0) return;

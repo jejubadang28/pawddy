@@ -116,6 +116,7 @@ public class ExtrasActivity extends Activity {
             String what = d.getPath() == null ? "" : d.getPath().replace("/", "");
             if ("alarm".equals(what)) startActivity(new Intent(this, AlarmListActivity.class));
             else if ("pin".equals(what)) pinWidget();
+            else if ("pin-tab".equals(what)) pinTab();
             else if ("widgets".equals(what)) {
                 int[] ids = Render.ids(this);
                 if (ids.length == 1) edit(ids[0]);
@@ -254,8 +255,13 @@ public class ExtrasActivity extends Activity {
             r.setOnClickListener(v -> edit(id));
             c.addView(r, Ui.full(this, 10));
         }
-        Button pin = Ui.button(this, "＋  새 위젯 놓기", Ui.NAVY, Ui.LIGHT, v -> pinWidget());
-        c.addView(pin, Ui.full(this, 12));
+        // 앱처럼 쓰는 위젯: 메모·일정·캘린더를 위젯 안에서 골라 보고, 메모는 체크·쓰기·고치기
+        Button tab = Ui.button(this, "＋  앱처럼 쓰는 위젯 놓기", Ui.NAVY, Ui.LIGHT, v -> pinTab());
+        c.addView(tab, Ui.full(this, 12));
+        TextView tabSub = Ui.text(this, "메모 · 일정 · 캘린더 탭, 아침 읽기 · 일기 바로 가기", 13, Ui.GREY, false);
+        c.addView(tabSub, Ui.full(this, 6));
+        Button pin = Ui.ghost(this, "＋  칸을 꾸미는 위젯 놓기", Ui.INK, Ui.LINE, v -> pinWidget());
+        c.addView(pin, Ui.full(this, 10));
         return c;
     }
 
@@ -363,6 +369,15 @@ public class ExtrasActivity extends Activity {
             m.requestPinAppWidget(new ComponentName(this, WidgetProvider.class), null, done);
         } else {
             toast("홈 화면을 길게 눌러 위젯 → Pawddy 위젯을 골라 주세요");
+        }
+    }
+
+    private void pinTab() {
+        AppWidgetManager m = getSystemService(AppWidgetManager.class);
+        if (m != null && m.isRequestPinAppWidgetSupported()) {
+            m.requestPinAppWidget(new ComponentName(this, TabWidget.class), null, null);
+        } else {
+            toast("홈 화면을 길게 눌러 위젯 → Pawddy → '앱처럼'을 골라 주세요");
         }
     }
 

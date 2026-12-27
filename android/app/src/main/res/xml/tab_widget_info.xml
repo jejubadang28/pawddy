@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 앱처럼 쓰는 위젯. 4×4 가 기본이고 4×2(탭이 위쪽 줄로), 2×2(메모만)까지 줄일 수 있어요 -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:description="@string/tw_desc"
+    android:initialLayout="@layout/tab_widget"
+    android:previewLayout="@layout/tab_widget"
+    android:previewImage="@mipmap/ic_launcher"
+    android:minWidth="250dp"
+    android:minHeight="250dp"
+    android:minResizeWidth="110dp"
+    android:minResizeHeight="110dp"
+    android:resizeMode="horizontal|vertical"
+    android:targetCellWidth="4"
+    android:targetCellHeight="4"
+    android:updatePeriodMillis="0"
+    android:widgetCategory="home_screen" />

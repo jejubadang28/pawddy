@@ -12,4 +12,14 @@
     <color name="w_line">#4F4441</color>
     <color name="w_check">#7D6C66</color>
     <color name="w_paw">#F2A49C</color>
+    <!-- 앱처럼 쓰는 위젯 -->
+    <color name="tw_accent">#F2A49C</color>
+    <color name="tw_tabbar">#3A302E</color>
+    <color name="tw_sun">#F28B82</color>
+    <color name="tw_sat">#9DB8E6</color>
+    <color name="tw_dot">#E8958D</color>
+    <color name="tw_ok">#8FD6A8</color>
+    <color name="tw_on_accent">#272120</color>
+    <color name="tw_on_tint">#FCE6E2</color>
+    <color name="tw_other">#6E605B</color>
 </resources>
