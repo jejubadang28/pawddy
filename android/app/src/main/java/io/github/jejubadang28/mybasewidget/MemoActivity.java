@@ -47,6 +47,7 @@ public class MemoActivity extends Activity {
     private Button save;
     private TextView doneBtn, hint;
     private boolean finished;
+    private LinearLayout sheetView;
 
     @Override
     protected void onCreate(Bundle saved) {
@@ -67,7 +68,12 @@ public class MemoActivity extends Activity {
             done = done0 = t.optBoolean("done");
         }
         setContentView(build());
-        input.requestFocus();
+        if (adding) input.requestFocus();
+        else {
+            // 고칠 때는 글자 칸을 바로 잡지 않아요(커서·자판 없이 '다 했어요'·'지우기'가 먼저 보이게). 글을 누르면 고칠 수 있어요.
+            sheetView.setFocusableInTouchMode(true);
+            sheetView.requestFocus();
+        }
         if (adding) getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE
                 | android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
     }
@@ -100,6 +106,7 @@ public class MemoActivity extends Activity {
         });
 
         LinearLayout sheet = Ui.col(c);
+        sheetView = sheet;
         GradientDrawable bg = new GradientDrawable();
         bg.setColor(Ui.SURFACE);
         float r = Ui.dp(c, 24);
