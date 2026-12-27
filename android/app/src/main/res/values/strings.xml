@@ -7,4 +7,6 @@
     <string name="sc_pin_short">새 위젯 놓기</string>
     <!-- 앱이 사이트 주인과 같다는 확인 (jejubadang28.github.io/.well-known/assetlinks.json 과 짝) -->
     <string name="asset_statements" translatable="false">[{\"relation\": [\"delegate_permission/common.handle_all_urls\"], \"target\": {\"namespace\": \"web\", \"site\": \"https://jejubadang28.github.io\"}}]</string>
+    <string name="tw_label">Pawddy 앱처럼</string>
+    <string name="tw_desc">메모·일정·캘린더를 위젯 안에서 골라 보고, 아침 읽기·일기는 누르면 앱으로 가요</string>
 </resources>

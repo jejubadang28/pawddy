@@ -35,7 +35,8 @@ public class WidgetProvider extends AppWidgetProvider {
 
     @Override
     public void onDisabled(Context c) {
-        RefreshJob.cancelAll(c);
+        // 새 위젯(TabWidget)이 남아 있으면 새로 고침은 그대로 둬요
+        if (TabWidget.ids(c).length == 0) RefreshJob.cancelAll(c);
     }
 
     @Override

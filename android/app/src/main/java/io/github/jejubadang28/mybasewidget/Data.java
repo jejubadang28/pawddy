@@ -32,7 +32,7 @@ final class Data {
     static final String BASE = "https://jejubadang28.github.io/pawddy/";
     static final String SITE = BASE + "index.html";
     /** 저장 모양이 바뀌면 숫자를 올려요. 예전 모양의 읽기 자료는 지우고 다시 받아요. */
-    static final int SHAPE = 3;
+    static final int SHAPE = 4;
 
     private Data() {}
 
@@ -181,6 +181,8 @@ final class Data {
             if (a != null && a.optJSONObject("keyQ") != null) nKey++;
         }
         o.put("nKey", nKey);
+        o.put("nArt", arts == null ? 0 : arts.length());
+        o.put("mins", d.optInt("minutes", Math.max(1, Math.round(d.optInt("wordCount", 0) / 120f))));
         o.put("nQuiz", len(d.optJSONArray("quiz")));
         o.put("nRecall", len(d.optJSONArray("recall")));
         JSONObject rq = d.optJSONObject("rootQuiz");
@@ -257,22 +259,25 @@ final class Data {
         return r;
     }
 
-    /** 사이트 저장 자료에서 남은 메모, 문제집 기록, 본 단어만 남겨요. */
+    /** 사이트 저장 자료에서 메모(체크한 것도, 사이트 차례대로), 문제집 기록, 본 단어만 남겨요. */
     static JSONObject slimStore(JSONObject data) throws JSONException {
         JSONObject s = new JSONObject();
-        JSONArray open = new JSONArray();
-        String[] lists = {"todos", "memos"};
+        JSONArray todos = new JSONArray();
+        String[] lists = {"memos", "todos"};
         for (String name : lists) {
             JSONArray arr = data.optJSONArray(name);
             if (arr == null) continue;
             for (int i = 0; i < arr.length(); i++) {
                 JSONObject t = arr.optJSONObject(i);
-                if (t == null || t.optBoolean("done")) continue;
+                if (t == null) continue;
                 String text = t.optString("text", "").trim();
-                if (!text.isEmpty()) open.put(text);
+                if (text.isEmpty()) continue;
+                JSONObject o = new JSONObject().put("text", text).put("at", t.optLong("at"));
+                if (t.optBoolean("done")) o.put("done", true);
+                todos.put(o);
             }
         }
-        s.put("todos", open);
+        s.put("todos", todos);
         JSONObject book = new JSONObject();
         JSONObject marks = data.optJSONObject("marks");
         if (marks != null) {
@@ -414,6 +419,121 @@ final class Data {
         return err;
     }
 
+    // ---------- 위젯 메모: 넣기 · 고치기 · 체크 · 지우기 ----------
+    // 한 번 바꿀 때마다 {op:'add'|'set'|'del', at, text, done} 하나. 이 폰 자료에 바로 넣고(위젯이 곧바로 바뀌어요),
+    // 드라이브에는 순서대로 보내요. 못 보내면 todoPend 에 남겨 두고 다음 새로 고침 때 다시 보내요.
+
+    static JSONArray parseArr(String s) {
+        try {
+            return new JSONArray(s == null ? "[]" : s);
+        } catch (JSONException e) {
+            return new JSONArray();
+        }
+    }
+
+    /** 메모 목록을 꺼내요. 예전 모양(글자만)도 읽어요. */
+    static JSONArray todos(JSONObject store) {
+        JSONArray in = store.optJSONArray("todos"), out = new JSONArray();
+        if (in == null) return out;
+        for (int i = 0; i < in.length(); i++) {
+            Object x = in.opt(i);
+            try {
+                if (x instanceof JSONObject) out.put(x);
+                else if (x instanceof String && !((String) x).trim().isEmpty()) out.put(new JSONObject().put("text", x).put("at", 0));
+            } catch (JSONException ignored) {
+            }
+        }
+        return out;
+    }
+
+    static void applyTodoOps(JSONObject store, JSONArray ops) {
+        try {
+            JSONArray list = todos(store);
+            for (int k = 0; k < ops.length(); k++) {
+                JSONObject o = ops.optJSONObject(k);
+                if (o == null) continue;
+                long at = o.optLong("at");
+                int idx = -1;
+                for (int i = 0; i < list.length(); i++) if (list.getJSONObject(i).optLong("at") == at) { idx = i; break; }
+                String op = o.optString("op");
+                if ("add".equals(op)) {
+                    if (idx != -1 || o.optString("text").trim().isEmpty()) continue;
+                    JSONArray next = new JSONArray().put(new JSONObject().put("text", o.optString("text").trim()).put("at", at));
+                    for (int i = 0; i < list.length(); i++) next.put(list.get(i));
+                    list = next;
+                } else if ("set".equals(op) && idx != -1) {
+                    JSONObject t = list.getJSONObject(idx);
+                    if (o.has("text") && !o.optString("text").trim().isEmpty()) t.put("text", o.optString("text").trim());
+                    if (o.has("done")) { if (o.optBoolean("done")) t.put("done", true); else t.remove("done"); }
+                } else if ("del".equals(op) && idx != -1) {
+                    list.remove(idx);
+                }
+            }
+            store.put("todos", list);
+        } catch (JSONException ignored) {
+        }
+    }
+
+    /** 메모 하나를 바꿔요: 이 폰 자료에 바로 넣고, 드라이브로 보낼 차례에 올려요. */
+    private static final Object TODO_LOCK = new Object(), TODO_SEND = new Object();
+
+    static void todoOp(Context c, JSONObject op) {
+        SharedPreferences p = prefs(c);
+        synchronized (TODO_LOCK) {
+            JSONArray pend = parseArr(p.getString("todoPend", "[]"));
+            pend.put(op);
+            JSONObject st = parse(p.getString("store", "{}"));
+            applyTodoOps(st, new JSONArray().put(op));
+            p.edit().putString("todoPend", pend.toString()).putString("store", st.toString()).commit();
+        }
+    }
+
+    /** 남아 있는 메모 바꾸기를 보내요. 모두 보내면 null. 새 드라이브 코드(todoPut)가 없으면 받아서 바꾼 뒤 통째로 저장해요. */
+    static String flushTodos(Context c) {
+        synchronized (TODO_SEND) {
+            return sendTodos(c);
+        }
+    }
+
+    private static String sendTodos(Context c) {
+        SharedPreferences p = prefs(c);
+        String url = p.getString("url", null);
+        JSONArray pend = parseArr(p.getString("todoPend", "[]"));
+        if (pend.length() == 0 || url == null || !connected(c)) return null;
+        try {
+            try {
+                call(url, auth(p, "todoPut").put("ops", pend));
+            } catch (IOException e) {
+                String m = e.getMessage() == null ? "" : e.getMessage();
+                if (!m.contains("모르는 요청") && !m.contains("쓸 수 없는 기능")) throw e;
+                JSONObject data = call(url, auth(p, "load")).optJSONObject("data");
+                if (data == null) data = new JSONObject();
+                JSONObject tmp = new JSONObject().put("todos", data.optJSONArray("todos") == null ? new JSONArray() : data.optJSONArray("todos"));
+                applyTodoOps(tmp, pend);
+                data.put("todos", tmp.getJSONArray("todos"));
+                data.put("_t", System.currentTimeMillis());
+                call(url, auth(p, "save").put("data", data));
+            }
+            // 보내는 사이에 새로 생긴 것만 남겨요
+            synchronized (TODO_LOCK) {
+                JSONArray now = parseArr(p.getString("todoPend", "[]")), rest = new JSONArray();
+                for (int i = pend.length(); i < now.length(); i++) rest.put(now.get(i));
+                p.edit().putString("todoPend", rest.toString()).commit();
+            }
+            return null;
+        } catch (IOException | JSONException e) {
+            return e.getMessage() == null ? "보내지 못했어요" : e.getMessage();
+        }
+    }
+
+    /** 메모를 바꾼 뒤 뒤에서 보내요(화면을 막지 않아요). */
+    static void flushTodosLater(Context c) {
+        final Context app = c.getApplicationContext();
+        new Thread(() -> {
+            flushTodos(app);
+        }).start();
+    }
+
     /** 사이트의 공개 파일(위젯용 기본 시간표)을 받아요. */
     static String get(String url) throws IOException {
         HttpURLConnection con = (HttpURLConnection) new URL(url).openConnection();
@@ -437,6 +557,7 @@ final class Data {
         }
         if (p.getInt("shape", 0) < SHAPE) p.edit().remove("days").putInt("shape", SHAPE).commit();
         flushDiary(c);
+        flushTodos(c);
         try {
             // 누구인지, 어떤 메뉴를 허락받았는지
             JSONObject me = call(url, auth(p, "me")).optJSONObject("me");
@@ -527,7 +648,9 @@ final class Data {
             } catch (IOException | JSONException ignored) {
             }
 
-            ed.putString("store", slimStore(data).toString())
+            JSONObject slim = slimStore(data);
+            applyTodoOps(slim, parseArr(p.getString("todoPend", "[]")));   // 아직 못 보낸 위젯 메모 바꾸기도 보여요
+            ed.putString("store", slim.toString())
                     .putLong("at", System.currentTimeMillis())
                     .putInt("koIdx", p.getInt("koIdx", 0) + 1)
                     .remove("err")

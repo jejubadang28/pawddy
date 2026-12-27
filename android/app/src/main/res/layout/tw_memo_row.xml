@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 위젯 메모 한 줄: 줄을 누르면 체크(다시 누르면 풀림), 오른쪽 연필은 고치기·지우기 창 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/tw_mrow"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:minHeight="46dp"
+    android:orientation="horizontal"
+    android:paddingStart="14dp">
+
+    <ImageView android:id="@+id/tw_mcheck" android:layout_width="22dp" android:layout_height="22dp" android:importantForAccessibility="no" android:src="@drawable/w_check_open" />
+    <TextView android:id="@+id/tw_mtext" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:layout_weight="1" android:ellipsize="end" android:lineBreakWordStyle="phrase" android:maxLines="3" android:paddingTop="9dp" android:paddingBottom="9dp" android:textColor="@color/w_ink" android:textSize="18sp" />
+    <ImageView android:id="@+id/tw_medit" android:layout_width="44dp" android:layout_height="44dp" android:padding="13dp" android:src="@drawable/tw_ic_edit" />
+</LinearLayout>

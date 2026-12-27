@@ -12,11 +12,34 @@ import android.os.Bundle;
 public class ClickActivity extends Activity {
     static final String EXTRA_HASH = "hash";
     static final String EXTRA_KO = "ko";
+    static final String EXTRA_MEMO = "memo";   // 새 위젯 메모 줄: "check" 누르면 체크, "edit" 연필
+    static final String EXTRA_AT = "at";
+    static final String EXTRA_DONE = "done";
+    static final String EXTRA_TEXT = "text";
 
     @Override
     protected void onCreate(Bundle saved) {
         super.onCreate(saved);
         Intent in = getIntent();
+        String memo = in == null ? null : in.getStringExtra(EXTRA_MEMO);
+        if ("check".equals(memo)) {
+            // 한 번 누르면 체크만(다시 누르면 풀림). 지우기는 연필 → 꾹 누르기에서만 해요.
+            try {
+                Data.todoOp(this, new org.json.JSONObject().put("op", "set").put("at", in.getLongExtra(EXTRA_AT, 0))
+                        .put("done", !in.getBooleanExtra(EXTRA_DONE, false)));
+            } catch (org.json.JSONException ignored) {
+            }
+            Render.updateAll(this);
+            Data.flushTodosLater(this);
+            finish();
+            return;
+        }
+        if ("edit".equals(memo)) {
+            startActivity(new Intent(this, MemoActivity.class).putExtras(in.getExtras())
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
+            finish();
+            return;
+        }
         if (in != null && in.getBooleanExtra(EXTRA_KO, false)) {
             SharedPreferences p = Data.prefs(this);
             p.edit().putInt("koIdx", p.getInt("koIdx", 0) + 1).apply();

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 앱처럼 쓰는 위젯: 모서리. 안드로이드 12 이상은 폰이 정한 값을 써요(values-v31) -->
+    <dimen name="tw_radius">24dp</dimen>
+    <dimen name="tw_inner">16dp</dimen>
+</resources>
