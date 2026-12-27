@@ -1178,9 +1178,10 @@
     var first = new Date(viewY, viewM, 1);
     var start = new Date(viewY, viewM, 1 - first.getDay());
     var todayKey = ymd(now);
+    calGrid.style.setProperty('--cal-weeks', Math.ceil((first.getDay() + new Date(viewY, viewM + 1, 0).getDate()) / 7));
     for (var i = 0; i < 42; i++) {
       var d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
-      if (i >= 35 && d.getMonth() !== viewM) break;
+      if (i >= 28 && i % 7 === 0 && d.getMonth() !== viewM) break;
       var key = ymd(d), evs = eventsOn(key);
       var b = el('button', 'cal-day' + (d.getMonth() !== viewM ? ' out' : '') + (key === todayKey ? ' today' : '') + (d.getDay() === 0 ? ' sun' : d.getDay() === 6 ? ' sat' : ''));
       b.type = 'button';
@@ -1191,7 +1192,10 @@
       b.appendChild(el('span', 'sr-only', (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + DAYS[d.getDay()] + '요일' + (evs.length ? ', 일정 ' + evs.length + '개' : '')));
       var wrap = el('span', 'evs');
       wrap.setAttribute('aria-hidden', 'true');
-      evs.forEach(function (e) { wrap.appendChild(el('span', 'cal-ev cl cl-' + e.color, e.title)); });
+      // 넷까지는 모두, 더 많으면 셋과 '+N'
+      if (evs.length === 1) wrap.classList.add('one');
+      evs.slice(0, evs.length > 4 ? 3 : 4).forEach(function (e) { wrap.appendChild(el('span', 'cal-ev cl-' + e.color, e.title)); });
+      if (evs.length > 4) wrap.appendChild(el('span', 'cal-more', '+' + (evs.length - 3)));
       b.appendChild(wrap);
       b.addEventListener('click', function () {
         selKey = this.getAttribute('data-key');
@@ -1199,9 +1203,17 @@
         if (sd.getMonth() !== viewM) { viewY = sd.getFullYear(); viewM = sd.getMonth(); renderMonth(true); }
         else calGrid.querySelectorAll('.cal-day').forEach(function (x) { x.setAttribute('aria-pressed', x.getAttribute('data-key') === selKey ? 'true' : 'false'); });
         renderDay();
+        showDayPanel();
       });
       calGrid.appendChild(b);
     }
+  }
+  /* 달력이 길어서 날짜를 누르면 아래 그날 일정이 화면 밖일 수 있어요. 일정이 보일 만큼만 내려요. */
+  function showDayPanel() {
+    var h = document.getElementById('day-h'), list = document.getElementById('day-evs'), none = document.getElementById('day-none');
+    var end = none.hidden ? list : none, top = h.getBoundingClientRect().top;
+    var need = Math.min(end.getBoundingClientRect().bottom + 24 - window.innerHeight, top - 80);
+    if (need > 0) window.scrollBy({ top: need, behavior: still ? 'auto' : 'smooth' });
   }
   function renderDay() {
     var dh = document.getElementById('day-h'); if (!dh) return;
