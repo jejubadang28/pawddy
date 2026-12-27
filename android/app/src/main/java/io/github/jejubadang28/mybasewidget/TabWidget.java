@@ -238,7 +238,8 @@ public class TabWidget extends AppWidgetProvider {
         for (int k = 0; k < 3; k++) {
             tabStyle(v, col, TABS[k], k, k == tab);
             tabStyle(v, col, HTABS[k], k, k == tab);
-            PendingIntent pi = broadcast(c, A_TAB, id, "tab/" + k, i -> i.putExtra(X_TAB, k));
+            final int kk = k;
+            PendingIntent pi = broadcast(c, A_TAB, id, "tab/" + k, i -> i.putExtra(X_TAB, kk));
             v.setOnClickPendingIntent(TABS[k], pi);
             v.setOnClickPendingIntent(HTABS[k], pi);
         }
