@@ -118,8 +118,8 @@ public class AlarmService extends Service {
     }
 
     private Intent screen() {
-        Class<?> cls = cur != null && "diary".equals(cur.after) && !"check".equals(mode) ? DiaryActivity.class : AlarmActivity.class;
-        return new Intent(this, cls).putExtra("id", cur == null ? 0 : cur.id).putExtra("min", min).putExtra("mode", mode)
+        // 다이어리 알람도 울리는 화면만 띄워요. 쓰기는 끈 뒤 Pawddy 다이어리(사이트, 적는 대로 저장)에서 해요(12/30)
+        return new Intent(this, AlarmActivity.class).putExtra("id", cur == null ? 0 : cur.id).putExtra("min", min).putExtra("mode", mode)
                 .putExtra("fromAlarm", true);
     }
 
@@ -137,7 +137,7 @@ public class AlarmService extends Service {
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         String title = "check".equals(mode) ? "깨어 있어요?" : cur.title() + "  " + Alarms.hm(min);
         String text = "check".equals(mode) ? "1분 안에 눌러 주세요. 안 누르면 다시 울려요"
-                : "diary".equals(cur.after) ? "눌러서 오늘 다이어리를 써요"
+                : "diary".equals(cur.after) ? "눌러서 끄고 다이어리를 열어요"
                 : cur.needsMission(min) ? "눌러서 미션을 풀면 꺼져요 · " + Alarms.missionName(cur.mission) : "눌러서 꺼요";
         Notification.Builder b = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O ? new Notification.Builder(this, CHANNEL) : new Notification.Builder(this);
         b.setSmallIcon(R.drawable.ic_stat)

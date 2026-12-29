@@ -226,7 +226,6 @@ public class AlarmEditActivity extends Activity {
             af[i] = Ui.chip(this, Alarms.AFTER_NAMES[i], key.equals(a.after), v -> { a.after = key; draw(); });
         }
         ac.addView(Ui.wrapRows(this, af, 3), Ui.full(this, 8));
-        if ("diary".equals(a.after)) ac.addView(Ui.text(this, "'다이어리'면 울릴 때 바로 쓰기 화면이 떠요.", 12, Ui.GREY, false), Ui.full(this, 6));
         LinearLayout kc = section("건너뛰기");
         View[] sk = new View[Alarms.SKIP.length];
         for (int i = 0; i < sk.length; i++) {

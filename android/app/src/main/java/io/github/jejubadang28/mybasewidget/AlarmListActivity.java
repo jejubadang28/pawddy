@@ -150,7 +150,7 @@ public class AlarmListActivity extends Activity {
         c.addView(Ui.text(this, (a.times.length == 1 ? a.title() + " · " : "") + Alarms.daysText(a.days) + (a.times.length > 1 ? " · " + a.times.length + "개" : ""), 14, Ui.GREY, false), Ui.full(this, 2));
         List<String> ts = new ArrayList<>();
         if (!"none".equals(a.mission)) ts.add((a.times.length > 1 ? "★ " : "") + "미션: " + Alarms.missionName(a.mission));
-        if (!"none".equals(a.after)) ts.add("diary".equals(a.after) ? "울리면 바로 쓰기" : "끄면 → " + Alarms.afterName(a.after));
+        if (!"none".equals(a.after)) ts.add("끄면 → " + Alarms.afterName(a.after));
         if (!a.sound && a.vibrate) ts.add("진동만");
         if (a.stopRest) ts.add("일어나면 남은 알람 끄기");
         if (a.wake) ts.add("다시 잠들기 막기");

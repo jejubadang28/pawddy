@@ -454,7 +454,7 @@ public class TabWidget extends AppWidgetProvider {
         String mood = e == null ? "" : e.optString("mood");
         boolean wrote = e != null && (!e.optString("text").trim().isEmpty() || !mood.isEmpty());
         String label = "";
-        for (String[] m : DiaryActivity.MOODS) if (m[0].equals(mood)) label = m[2];
+        for (String[] m : Moods.ALL) if (m[0].equals(mood)) label = m[2];
         v.setTextViewText(R.id.tw_diary_sub, wrote ? "썼어요" + (label.isEmpty() ? "" : " · " + label) : "오늘 아직");
         v.setImageViewResource(R.id.tw_diary_ic, wrote ? R.drawable.podi_face : R.drawable.tw_ic_pen);
 

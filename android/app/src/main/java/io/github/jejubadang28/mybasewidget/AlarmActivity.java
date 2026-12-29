@@ -60,6 +60,8 @@ public class AlarmActivity extends Activity {
     private boolean ringing, inMission, loudAgain, missionWasWord;
     /** 미션을 푸는 중인 알람 번호(없으면 -1). 같은 묶음의 다음 시각이 와도 미션을 처음으로 되돌리지 않으려고 AlarmReceiver 가 봐요. */
     static volatile int missionId = -1;
+    /** 다이어리 알람에서 '다이어리 쓰기'를 눌렀는지(끈 뒤 사이트 다이어리를 열어요) */
+    private boolean diaryGo;
     private SensorManager sm;
     private SensorEventListener listener;
     private final Runnable idle = () -> {
@@ -201,9 +203,13 @@ public class AlarmActivity extends Activity {
         }
         View sp = new View(this);
         box.addView(sp, new LinearLayout.LayoutParams(1, 0, 1f));
-        Button go = Ui.button(this, need ? "미션 시작" : "끄기", Ui.YELLOW, Ui.NIGHT, v -> {
+        final boolean diary = "diary".equals(a.after) && !Alarms.isTest(mode);
+        Button go = Ui.button(this, need ? "미션 시작" : diary ? "다이어리 쓰기" : "끄기", Ui.YELLOW, Ui.NIGHT, v -> {
             if (need) startMission();
-            else dismissed();
+            else if (diary) {
+                diaryGo = true;
+                dismissed();
+            } else dismissed();
         });
         go.setMinHeight(Ui.dp(this, 60));
         go.setTextSize(18);
@@ -215,8 +221,8 @@ public class AlarmActivity extends Activity {
             String nx = nextInGroup();
             if (!nx.isEmpty()) center(nx, 13, Ui.SUB, false);
         }
+        if (diary) box.addView(Ui.ghost(this, "끄기", 0xFFFFFFFF, 0x59FFFFFF, v -> dismissed()), Ui.full(this, 10));
         if (canSleep()) addSleepButton();
-        center("잠금 화면 위에 떠요. 1시간이 지나면 저절로 꺼져요.", 12, 0xFFCDBDB6, false);
     }
 
     // ---------- 오늘은 그냥 잘래요 (3초 꾹 눌러야 해요) ----------
@@ -773,6 +779,12 @@ public class AlarmActivity extends Activity {
         else if (a.wake) Alarms.addPending(this, a.id, "check", min, System.currentTimeMillis() + 5 * 60000L);
         else if (a.stopsRest(min)) Alarms.markUp(this, a.id);
         Render.updateAll(this);
+        if ("diary".equals(a.after) && !Alarms.isTest(mode)) {
+            // 다이어리는 알람 화면에서 쓰지 않아요. 끄면 Pawddy 다이어리(적는 대로 저장)를 열거나 그냥 닫아요
+            if (diaryGo) openSite("#diary-" + AlarmReceiver.diaryDate());
+            else finish();
+            return;
+        }
         showAfter();
     }
 
@@ -807,10 +819,8 @@ public class AlarmActivity extends Activity {
         } else {
             String hash = "book".equals(a.after) ? "#book" : "home".equals(a.after) ? "" : null;
             if (hash != null) box.addView(Ui.button(this, "book".equals(a.after) ? "오늘의 문제 열기" : "MY BASE 열기", Ui.NAVY, 0xFFFFFFFF, v -> openSite(hash)), Ui.full(this, 14));
-            else if ("diary".equals(a.after)) box.addView(Ui.button(this, "다이어리 쓰기", Ui.NAVY, 0xFFFFFFFF, v -> {
-                startActivity(new Intent(this, DiaryActivity.class));
-                finish();
-            }), Ui.full(this, 14));
+            else if ("diary".equals(a.after)) box.addView(Ui.button(this, "다이어리 쓰기", Ui.NAVY, 0xFFFFFFFF,
+                    v -> openSite("#diary-" + AlarmReceiver.diaryDate())), Ui.full(this, 14));
             box.addView(Ui.ghost(this, "닫기", Ui.GREY, Ui.LINE, v -> finish()), Ui.full(this, 8));
         }
         int nextMission = a.stopRest && !a.stopsRest(min) ? a.missionAfter(min) : -1;

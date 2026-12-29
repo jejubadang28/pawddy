@@ -253,14 +253,6 @@
             android:turnScreenOn="true" />
 
         <activity
-            android:name=".DiaryActivity"
-            android:excludeFromRecents="true"
-            android:exported="false"
-            android:launchMode="singleTask"
-            android:taskAffinity=".diary"
-            android:windowSoftInputMode="adjustResize" />
-
-        <activity
             android:name=".AlarmEditActivity"
             android:exported="false"
             android:label="알람"
