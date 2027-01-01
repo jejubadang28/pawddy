@@ -161,8 +161,8 @@ public class TabWidget extends AppWidgetProvider {
         int h = Render.heightDp(c, id);
         LocalDate first = selected(p, id).withDayOfMonth(1);
         int weeks = (first.getDayOfWeek().getValue() % 7 + first.lengthOfMonth() + 6) / 7;
-        // 여백 18 + 위쪽 줄 40 + 탭 48 + 칸 여백 8 + 아래 버튼 68 + 캘린더 안(여백 8, 달 38, 요일 18, 그날 줄 40)
-        int grid = h - 18 - 40 - 48 - 8 - 68 - 8 - 38 - 18 - 40;
+        // 여백 18 + 위쪽 줄 44 + 탭 52 + 칸 여백 8 + 아래 버튼 74 + 캘린더 안(여백 8, 달 38, 요일 22, 그날 줄 48)
+        int grid = h - 18 - 44 - 52 - 8 - 74 - 8 - 38 - 22 - 48;
         return grid / weeks;
     }
 
@@ -217,8 +217,8 @@ public class TabWidget extends AppWidgetProvider {
         v.setViewVisibility(R.id.tw_date, headTabs ? View.GONE : View.VISIBLE);
         v.setViewVisibility(R.id.tw_htabs, headTabs ? View.VISIBLE : View.GONE);
         v.setViewVisibility(R.id.tw_tabs, mode == FULL && calOk ? View.VISIBLE : View.GONE);
-        // 아래 두 버튼은 큰 위젯에서. 캘린더가 너무 납작해지면(한 줄 26dp 아래) 버튼을 위쪽 줄 아이콘으로 올려요.
-        boolean launchRow = mode == FULL && !(tab == 2 && calRowDp(c, id, p) < 26);
+        // 아래 두 버튼은 큰 위젯에서. 캘린더가 너무 납작해지면(한 주 줄 34dp 아래) 버튼을 위쪽 줄 아이콘으로 올려요.
+        boolean launchRow = mode == FULL && !(tab == 2 && calRowDp(c, id, p) < 34);
         boolean canRead = Data.may(p, "reading"), canDiary = Data.may(p, "diary");
         if (!canRead && !canDiary) launchRow = false;
         boolean icons = !launchRow && mode != SMALL && on;
@@ -229,6 +229,7 @@ public class TabWidget extends AppWidgetProvider {
         v.setViewVisibility(R.id.tw_diary_s, icons && canDiary ? View.VISIBLE : View.GONE);
         v.setViewVisibility(R.id.tw_brand, mode == FULL && !icons ? View.VISIBLE : View.GONE);
         v.setViewVisibility(R.id.tw_wdays, mode == COMPACT ? View.GONE : View.VISIBLE);
+        v.setViewVisibility(R.id.tw_day_t, mode == COMPACT ? View.GONE : View.VISIBLE);   // 낮은 위젯은 그날 일정 한 줄만
         v.setViewVisibility(R.id.tw_add_s, mode != FULL && tab == 0 && on ? View.VISIBLE : View.GONE);
         v.setViewVisibility(R.id.tw_refresh, mode == SMALL ? View.GONE : View.VISIBLE);
         v.setViewVisibility(R.id.tw_memo_head, mode == FULL ? View.VISIBLE : View.GONE);
