@@ -445,7 +445,7 @@ public class TabWidget extends AppWidgetProvider {
         else if (day != null) {
             int n = day.optInt("nArt"), m = day.optInt("mins");
             rs = n > 0 ? n + "편" + (m > 0 ? " · 약 " + m + "분" : "") : "오늘 글이 있어요";
-        } else rs = "아직 안 올라왔어요";
+        } else rs = "아직 없어요";
         v.setTextViewText(R.id.tw_read_sub, rs);
         col.text(v, R.id.tw_read_sub, read ? R.color.tw_ok : R.color.w_muted);
 
