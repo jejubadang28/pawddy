@@ -30,4 +30,6 @@
     <color name="tw_on_accent">#FFFFFF</color>
     <color name="tw_on_tint">#8E3A34</color>
     <color name="tw_other">#CDBFB8</color>
+    <color name="tw_line">#EFE4DA</color>
+    <color name="tw_now">#D93025</color>
 </resources>

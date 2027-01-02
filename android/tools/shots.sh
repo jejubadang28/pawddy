@@ -75,6 +75,15 @@ tap "꾹 눌러 지우기" 1200; shot 19-memo-deleted 3
 tap "일정"; shot 20-tab-sched 3
 tap "캘린더"; shot 21-tab-cal 3
 tap "다음 달"; shot 22-tab-cal-next 3
+# 하루 보기: 시험용 보기 일정(오늘)을 넣고, 지난달로 돌아와 오늘을 눌러요
+adb shell am start -W -a android.intent.action.VIEW -d "mybasewidget://extras/shots-events" -n $P/.ExtrasActivity; sleep 3
+adb shell input keyevent KEYCODE_HOME; sleep 3
+tap "지난달"; sleep 3
+tap "[0-9]+월 [0-9]+일, 일정 [0-9]+개"; shot 22a-dayview 4
+adb shell cmd uimode night yes; shot 22b-dayview-night 6
+adb shell cmd uimode night no; sleep 3
+tap "다음 날"; shot 22c-dayview-next 3
+tap "달력"; shot 22d-back-month 3
 tap "메모"; sleep 2
 adb shell cmd uimode night yes; shot 23-tab-night 6
 adb shell cmd uimode night no; sleep 3

@@ -117,6 +117,7 @@ public class ExtrasActivity extends Activity {
             if ("alarm".equals(what)) startActivity(new Intent(this, AlarmListActivity.class));
             else if ("pin".equals(what)) pinWidget();
             else if ("pin-tab".equals(what)) pinTab();
+            else if ("shots-events".equals(what) && BuildConfig.SHOTS) shotsEvents();
             else if ("widgets".equals(what)) {
                 int[] ids = Render.ids(this);
                 if (ids.length == 1) edit(ids[0]);
@@ -369,6 +370,30 @@ public class ExtrasActivity extends Activity {
             m.requestPinAppWidget(new ComponentName(this, WidgetProvider.class), null, done);
         } else {
             toast("홈 화면을 길게 눌러 위젯 → Pawddy 위젯을 골라 주세요");
+        }
+    }
+
+    /** 시험 화면 찍기 전용(BuildConfig.SHOTS): 오늘 날짜로 보기 일정을 폰 자료에 넣어요. 진짜 릴리스에서는 불리지 않아요. */
+    private void shotsEvents() {
+        try {
+            String d = java.time.LocalDate.now().toString();
+            org.json.JSONArray evs = new org.json.JSONArray();
+            String[][] rows = {{"신정 연휴", "", "", "red"}, {"겨울방학", "", "", "teal"}, {"영어 학원", "10:00", "11:30", "blue"},
+                    {"할머니 댁 점심", "13:00", "14:00", "amber"}, {"도서관", "13:30", "15:00", "violet"}, {"병원", "16:00", "16:30", "red"}, {"가족 저녁", "19:00", "20:30", "pink"}};
+            int n = 0;
+            for (String[] r : rows) {
+                org.json.JSONObject e = new org.json.JSONObject().put("id", "s" + n++).put("title", r[0]).put("date", d).put("color", r[3])
+                        .put("repeat", new org.json.JSONObject().put("freq", "none"));
+                if (!r[1].isEmpty()) e.put("start", r[1]).put("end", r[2]).put("allDay", false);
+                else e.put("allDay", true);
+                evs.put(e);
+            }
+            android.content.SharedPreferences p = Data.prefs(this);
+            org.json.JSONObject store = Data.parse(p.getString("store", "{}"));
+            store.put("events", evs);
+            p.edit().putString("store", store.toString()).commit();
+            Render.updateAll(this);
+        } catch (org.json.JSONException ignored) {
         }
     }
 

@@ -15,6 +15,7 @@ import android.text.SpannableString;
 import android.text.Spanned;
 import android.text.style.StrikethroughSpan;
 import android.text.style.StyleSpan;
+import android.util.TypedValue;
 import android.view.View;
 import android.widget.RemoteViews;
 
@@ -39,6 +40,7 @@ public class TabWidget extends AppWidgetProvider {
     static final String A_TAB = PKG + ".TW_TAB";
     static final String A_CAL = PKG + ".TW_CAL";
     static final String A_DAY = PKG + ".TW_DAY";
+    static final String A_DV = PKG + ".TW_DV";     // 하루 보기 → 달력으로
     static final String X_ID = "tw_id";
     static final String X_TAB = "tw_tab";
     static final String X_DELTA = "tw_delta";
@@ -98,7 +100,7 @@ public class TabWidget extends AppWidgetProvider {
     @Override
     public void onDeleted(Context c, int[] ids) {
         SharedPreferences.Editor ed = Data.prefs(c).edit();
-        for (int id : ids) ed.remove("tw_tab_" + id).remove("tw_month_" + id).remove("tw_sel_" + id).remove("tw_selOn_" + id);
+        for (int id : ids) ed.remove("tw_tab_" + id).remove("tw_month_" + id).remove("tw_sel_" + id).remove("tw_selOn_" + id).remove("tw_dv_" + id);
         ed.apply();
     }
 
@@ -110,12 +112,14 @@ public class TabWidget extends AppWidgetProvider {
         int id = in.getIntExtra(X_ID, 0);
         SharedPreferences p = Data.prefs(c);
         if (A_TAB.equals(a)) {
-            p.edit().putInt("tw_tab_" + id, in.getIntExtra(X_TAB, 0)).apply();
+            p.edit().putInt("tw_tab_" + id, in.getIntExtra(X_TAB, 0)).putBoolean("tw_dv_" + id, false).apply();
             update(c, id);
         } else if (A_CAL.equals(a)) {
             int delta = in.getIntExtra(X_DELTA, 0);
             LocalDate sel = selected(p, id);
-            if (mode(c, id) == COMPACT) {
+            if (p.getBoolean("tw_dv_" + id, false)) {
+                sel = sel.plusDays(delta);   // 하루 보기에서는 하루씩
+            } else if (mode(c, id) == COMPACT) {
                 // 낮은 위젯은 한 주만 보여서 한 주씩 넘겨요
                 sel = sel.plusDays(7L * delta);
             } else {
@@ -129,8 +133,12 @@ public class TabWidget extends AppWidgetProvider {
             String d = in.getStringExtra(X_DAY);
             try {
                 setSelected(p, id, LocalDate.parse(d));
+                p.edit().putBoolean("tw_dv_" + id, true).apply();   // 날짜를 누르면 그날 하루 보기
             } catch (RuntimeException ignored) {
             }
+            update(c, id);
+        } else if (A_DV.equals(a)) {
+            p.edit().putBoolean("tw_dv_" + id, false).apply();
             update(c, id);
         }
     }
@@ -218,7 +226,7 @@ public class TabWidget extends AppWidgetProvider {
         v.setViewVisibility(R.id.tw_htabs, headTabs ? View.VISIBLE : View.GONE);
         v.setViewVisibility(R.id.tw_tabs, mode == FULL && calOk ? View.VISIBLE : View.GONE);
         // 아래 두 버튼은 큰 위젯에서. 캘린더가 너무 납작해지면(한 주 줄 34dp 아래) 버튼을 위쪽 줄 아이콘으로 올려요.
-        boolean launchRow = mode == FULL && !(tab == 2 && calRowDp(c, id, p) < 34);
+        boolean launchRow = mode == FULL && !(tab == 2 && (p.getBoolean("tw_dv_" + id, false) || calRowDp(c, id, p) < 34));
         boolean canRead = Data.may(p, "reading"), canDiary = Data.may(p, "diary");
         if (!canRead && !canDiary) launchRow = false;
         boolean icons = !launchRow && mode != SMALL && on;
@@ -249,7 +257,9 @@ public class TabWidget extends AppWidgetProvider {
         v.setViewVisibility(R.id.tw_msg, on ? View.GONE : View.VISIBLE);
         v.setViewVisibility(R.id.tw_memo, on && tab == 0 ? View.VISIBLE : View.GONE);
         v.setViewVisibility(R.id.tw_sched, on && tab == 1 ? View.VISIBLE : View.GONE);
-        v.setViewVisibility(R.id.tw_cal, on && tab == 2 ? View.VISIBLE : View.GONE);
+        boolean dv = tab == 2 && p.getBoolean("tw_dv_" + id, false) && mode != SMALL;
+        v.setViewVisibility(R.id.tw_cal, on && tab == 2 && !dv ? View.VISIBLE : View.GONE);
+        v.setViewVisibility(R.id.tw_dayv, on && dv ? View.VISIBLE : View.GONE);
         if (!on) {
             v.setTextViewText(R.id.tw_msg, "눌러서 위젯을 Pawddy 계정에 연결해 주세요");
             v.setOnClickPendingIntent(R.id.tw_msg, activity(c, new Intent(c, ExtrasActivity.class)));
@@ -258,7 +268,8 @@ public class TabWidget extends AppWidgetProvider {
         } else if (tab == 1) {
             sched(c, v, id, store, today);
         } else {
-            calendar(c, v, col, id, p, store, today, mode == COMPACT);
+            if (dv) dayView(c, v, col, id, p, store, today);
+            else calendar(c, v, col, id, p, store, today, mode == COMPACT);
         }
 
         // 아침 읽기 · 일기 쓰기 (누르면 앱 그 화면)
@@ -381,6 +392,190 @@ public class TabWidget extends AppWidgetProvider {
         v.setPendingIntentTemplate(R.id.tw_sched_list, PendingIntent.getActivity(c, 0,
                 new Intent(c, ClickActivity.class).setData(Uri.parse("pawddy-tw://sched/" + id)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_MUTABLE));
+    }
+
+    // ---------- 하루 보기 (캘린더에서 날짜를 누르면, 1/2) ----------
+
+    private static final int[] HR = new int[24], BLK = new int[8], BLKBG = new int[8], BLKAC = new int[8], BLKT = new int[8];
+    private static final int[] ALL = {R.id.tw_all0, R.id.tw_all1}, ALLBG = {R.id.tw_allbg0, R.id.tw_allbg1},
+            ALLAC = {R.id.tw_allac0, R.id.tw_allac1}, ALLT = {R.id.tw_allt0, R.id.tw_allt1};
+
+    static {
+        for (int i = 0; i < 24; i++) HR[i] = id("tw_hr" + i);
+        for (int i = 0; i < 8; i++) {
+            BLK[i] = id("tw_blk" + i);
+            BLKBG[i] = id("tw_blkbg" + i);
+            BLKAC[i] = id("tw_blkac" + i);
+            BLKT[i] = id("tw_blkt" + i);
+        }
+    }
+
+    /** 사이트 일정 색(style.css .cl-*): {낮 선, 낮 글, 낮 바탕, 밤 선, 밤 글, 밤 바탕} */
+    private static int[] evColor(String name) {
+        switch (name == null ? "" : name) {
+            case "teal": return new int[]{0xFF0F7B5F, 0xFF0B6A52, 0xFFE2F3EE, 0xFF5BB974, 0xFF81C995, 0xFF3A4A3A};
+            case "amber": return new int[]{0xFFB26A00, 0xFF8A5200, 0xFFFCF0DC, 0xFFFCAD52, 0xFFFDC77E, 0xFF5A452F};
+            case "red": return new int[]{0xFFC5221F, 0xFFA8201C, 0xFFFCE8E6, 0xFFF28B82, 0xFFF6AEA9, 0xFF573B39};
+            case "violet": return new int[]{0xFF7B4FD6, 0xFF6638C2, 0xFFEFE9FB, 0xFFC58AF9, 0xFFD7AEFB, 0xFF4B3D54};
+            case "pink": return new int[]{0xFFC2307A, 0xFFA62468, 0xFFFBE7F1, 0xFFFF8BCB, 0xFFFDB4DC, 0xFF5A3C4C};
+            default: return new int[]{0xFF1A66C4, 0xFF1559B0, 0xFFE8F0FC, 0xFF8AB4F8, 0xFFAECBFA, 0xFF3D4656};
+        }
+    }
+
+    private static int minOf(String hm) {
+        try {
+            String[] x = hm.split(":");
+            return Integer.parseInt(x[0].trim()) * 60 + Integer.parseInt(x[1].trim().substring(0, 2));
+        } catch (RuntimeException e) {
+            return -1;
+        }
+    }
+
+    @android.annotation.TargetApi(Build.VERSION_CODES.S)   // 칸 크기 바꾸기(setViewLayout*)는 안에서 SDK 31 이상일 때만 불러요
+    private static void dayView(Context c, RemoteViews v, Colors col, int id, SharedPreferences p, JSONObject store, LocalDate today) {
+        LocalDate sel = selected(p, id);
+        JSONArray evs = store.optJSONArray("events");
+        if (evs == null) evs = new JSONArray();
+        List<JSONObject> list = Rows.eventsOn(evs, sel), alls = new ArrayList<>(), timed = new ArrayList<>();
+        for (JSONObject e : list) (Rows.allDay(e) ? alls : timed).add(e);
+        String wd = WD[sel.getDayOfWeek().getValue() % 7];
+        v.setTextViewText(R.id.tw_dv_t, sel.getMonthValue() + "월 " + sel.getDayOfMonth() + "일 " + wd + (sel.equals(today) ? " · 오늘" : ""));
+        v.setOnClickPendingIntent(R.id.tw_dv_back, broadcast(c, A_DV, id, "dv/back", i -> { }));
+        v.setOnClickPendingIntent(R.id.tw_dv_prev, broadcast(c, A_CAL, id, "dv/-1", i -> i.putExtra(X_DELTA, -1)));
+        v.setOnClickPendingIntent(R.id.tw_dv_next, broadcast(c, A_CAL, id, "dv/1", i -> i.putExtra(X_DELTA, 1)));
+        PendingIntent openDay = activity(c, MainActivity.open(c, "#calendar-" + sel));
+
+        // 종일: 띠 두 개까지, 더 있으면 '종일 +N개'
+        for (int i = 0; i < 2; i++) {
+            boolean show = i < alls.size();
+            v.setViewVisibility(ALL[i], show ? View.VISIBLE : View.GONE);
+            if (!show) continue;
+            JSONObject e = alls.get(i);
+            int[] k = evColor(e.optString("color"));
+            v.setTextViewText(ALLT[i], e.optString("title"));
+            col.pair(v, ALLT[i], "setTextColor", k[1], k[4]);
+            col.pair(v, ALLBG[i], "setColorFilter", k[2], k[5]);
+            col.pair(v, ALLAC[i], "setColorFilter", k[0], k[3]);
+            v.setContentDescription(ALL[i], e.optString("title") + ", 종일");
+            v.setOnClickPendingIntent(ALL[i], openDay);
+        }
+        v.setViewVisibility(R.id.tw_dv_more, alls.size() > 2 ? View.VISIBLE : View.GONE);
+        if (alls.size() > 2) v.setTextViewText(R.id.tw_dv_more, "종일 일정 " + (alls.size() - 2) + "개 더");
+
+        boolean none = timed.isEmpty();
+        v.setViewVisibility(R.id.tw_dv_empty, none && alls.isEmpty() ? View.VISIBLE : View.GONE);
+        boolean grid = !none && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S;
+        v.setViewVisibility(R.id.tw_dv_hours, grid ? View.VISIBLE : View.GONE);
+        v.setViewVisibility(R.id.tw_dv_list, !none && !grid ? View.VISIBLE : View.GONE);
+        v.setViewVisibility(R.id.tw_dv_now, View.GONE);
+        for (int i = 0; i < 8; i++) v.setViewVisibility(BLK[i], View.GONE);
+        if (none) return;
+        if (!grid) {
+            // 안드로이드 11 이하: 위젯 칸 크기를 코드로 못 바꿔서 글 목록으로
+            StringBuilder sb = new StringBuilder();
+            for (JSONObject e : timed) {
+                if (sb.length() > 0) sb.append("\n");
+                sb.append(e.optString("start")).append(e.optString("end").isEmpty() ? "" : "–" + e.optString("end")).append("  ").append(e.optString("title"));
+            }
+            v.setTextViewText(R.id.tw_dv_list, sb);
+            v.setOnClickPendingIntent(R.id.tw_dv_list, openDay);
+            return;
+        }
+
+        // 시간 범위: 첫 일정 시작 ~ 마지막 일정 끝(오늘이면 지금 포함), 적어도 4시간. 칸 높이에 맞춰 한 시간 높이를 정해요
+        int n = timed.size();
+        int[] st = new int[n], en = new int[n], lane = new int[n], lanes = new int[n];
+        int first = 24 * 60, last = 0;
+        for (int i = 0; i < n; i++) {
+            st[i] = Math.max(0, minOf(timed.get(i).optString("start")));
+            int e = minOf(timed.get(i).optString("end"));
+            en[i] = e > st[i] ? e : Math.min(st[i] + 60, 24 * 60);
+            first = Math.min(first, st[i]);
+            last = Math.max(last, en[i]);
+        }
+        int nowMin = java.time.LocalTime.now().getHour() * 60 + java.time.LocalTime.now().getMinute();
+        boolean isToday = sel.equals(today);
+        int h0 = first / 60, h1 = (last + 59) / 60;
+        if (isToday && nowMin >= h0 * 60 - 120 && nowMin <= h1 * 60 + 120) {
+            h0 = Math.min(h0, nowMin / 60);
+            h1 = Math.max(h1, nowMin / 60 + 1);
+        }
+        while (h1 - h0 < 4) {
+            if (h1 < 24) h1++;
+            else h0--;
+        }
+        int span = h1 - h0;
+        float avail = Render.heightDp(c, id) - 18 - 44 - 52 - 8 - 8 - 40 - Math.min(2, alls.size()) * 31 - (alls.size() > 2 ? 20 : 0) - 4;
+        float ph = Math.max(12f, Math.min(44f, avail / span));
+        int every = ph >= 20 ? 1 : 2;
+        for (int i = 0; i < 24; i++) {
+            boolean show = i < span;
+            v.setViewVisibility(HR[i], show ? View.VISIBLE : View.GONE);
+            if (!show) continue;
+            v.setViewLayoutHeight(HR[i], ph, TypedValue.COMPLEX_UNIT_DIP);
+            v.setTextViewText(HR[i], i % every == 0 ? (h0 + i) + "시" : "");
+        }
+        // 겹치는 일정은 나란히 (시작 순서)
+        Integer[] order = new Integer[n];
+        for (int i = 0; i < n; i++) order[i] = i;
+        java.util.Arrays.sort(order, (a, b) -> st[a] != st[b] ? st[a] - st[b] : en[b] - en[a]);
+        List<Integer> group = new ArrayList<>();
+        int gEnd = -1;
+        for (int q = 0; q <= n; q++) {
+            int i = q < n ? order[q] : -1;
+            if (q == n || (!group.isEmpty() && st[i] >= gEnd)) {
+                List<Integer> ends = new ArrayList<>();
+                for (int g : group) {
+                    int k = 0;
+                    while (k < ends.size() && ends.get(k) > st[g]) k++;
+                    if (k == ends.size()) ends.add(en[g]);
+                    else ends.set(k, en[g]);
+                    lane[g] = k;
+                }
+                for (int g : group) lanes[g] = ends.size();
+                group.clear();
+                gEnd = -1;
+            }
+            if (q < n) {
+                group.add(i);
+                gEnd = Math.max(gEnd, en[i]);
+            }
+        }
+        float left = 32f, usable = Math.max(120f, Render.widthDp(c, id) - 20 - 12 - left - 2);
+        int shown = 0;
+        for (int q = 0; q < n && shown < 8; q++) {
+            int i = order[q], b = shown++;
+            JSONObject e = timed.get(i);
+            int[] k = evColor(e.optString("color"));
+            float top = (st[i] - h0 * 60) / 60f * ph, h = Math.max(22f, (en[i] - st[i]) / 60f * ph - 2f);
+            float w = usable / lanes[i];
+            v.setViewVisibility(BLK[b], View.VISIBLE);
+            v.setViewLayoutMargin(BLK[b], RemoteViews.MARGIN_TOP, top + 1f, TypedValue.COMPLEX_UNIT_DIP);
+            v.setViewLayoutMargin(BLK[b], RemoteViews.MARGIN_START, left + lane[i] * w, TypedValue.COMPLEX_UNIT_DIP);
+            v.setViewLayoutWidth(BLK[b], w - 3f, TypedValue.COMPLEX_UNIT_DIP);
+            v.setViewLayoutHeight(BLK[b], h, TypedValue.COMPLEX_UNIT_DIP);
+            String title = e.optString("title"), time = e.optString("start") + (e.optString("end").isEmpty() ? "" : "–" + e.optString("end"));
+            boolean tall = h >= 40f;
+            SpannableString s = new SpannableString(title + (tall ? "\n" + time : "  " + e.optString("start")));
+            s.setSpan(new StyleSpan(Typeface.BOLD), 0, title.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            s.setSpan(new android.text.style.RelativeSizeSpan(0.86f), title.length(), s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            v.setTextViewText(BLKT[b], s);
+            v.setInt(BLKT[b], "setMaxLines", tall ? Math.max(2, (int) (h / 19f)) : 1);
+            v.setViewPadding(BLKT[b], dp(c, 8), dp(c, tall ? 3 : Math.max(0, (int) ((h - 18f) / 2f))), dp(c, 4), 0);
+            col.pair(v, BLKT[b], "setTextColor", k[1], k[4]);
+            col.pair(v, BLKBG[b], "setColorFilter", k[2], k[5]);
+            col.pair(v, BLKAC[b], "setColorFilter", k[0], k[3]);
+            v.setContentDescription(BLK[b], title + ", " + time);
+            v.setOnClickPendingIntent(BLK[b], openDay);
+        }
+        if (isToday && nowMin >= h0 * 60 && nowMin <= h1 * 60) {
+            v.setViewVisibility(R.id.tw_dv_now, View.VISIBLE);
+            v.setViewLayoutMargin(R.id.tw_dv_now, RemoteViews.MARGIN_TOP, (nowMin - h0 * 60) / 60f * ph - 5f, TypedValue.COMPLEX_UNIT_DIP);
+        }
+    }
+
+    private static int dp(Context c, int x) {
+        return Math.round(x * c.getResources().getDisplayMetrics().density);
     }
 
     // ---------- 캘린더 ----------
@@ -506,6 +701,15 @@ public class TabWidget extends AppWidgetProvider {
             n.uiMode = (n.uiMode & ~Configuration.UI_MODE_NIGHT_MASK) | Configuration.UI_MODE_NIGHT_YES;
             day = c.createConfigurationContext(d);
             night = c.createConfigurationContext(n);
+        }
+
+        /** 낮·밤 색 한 쌍을 메서드(setTextColor, setColorFilter 등)에 넘겨요. 안드로이드 11 이하는 지금 모드 색만. */
+        void pair(RemoteViews v, int view, String method, int dayColor, int nightColor) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) v.setColorInt(view, method, dayColor, nightColor);
+            else {
+                boolean night = (now.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+                v.setInt(view, method, night ? nightColor : dayColor);
+            }
         }
 
         void text(RemoteViews v, int view, int res) {

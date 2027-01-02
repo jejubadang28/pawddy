@@ -1307,39 +1307,87 @@
   /* 달력이 길어서 날짜를 누르면 아래 그날 일정이 화면 밖일 수 있어요. 일정이 보일 만큼만 내려요. */
   function showDayPanel() {
     var h = document.getElementById('day-h'), list = document.getElementById('day-evs'), none = document.getElementById('day-none');
-    var end = none.hidden ? list : none, top = h.getBoundingClientRect().top;
+    var grid = document.getElementById('day-grid');
+    var end = !none.hidden ? none : grid && !grid.hidden ? grid : list, top = h.getBoundingClientRect().top;
     var need = Math.min(end.getBoundingClientRect().bottom + 24 - window.innerHeight, top - 80);
     if (need > 0) window.scrollBy({ top: need, behavior: still ? 'auto' : 'smooth' });
+  }
+  /* 하루 보기 시간 칸(구글 캘린더 '일' 보기처럼): 시각마다 줄, 일정은 시작~끝 길이만큼 색 띠, 겹치면 나란히, 오늘은 빨간 지금 줄 */
+  var DG_H = 44;   // 한 시간 높이(px)
+  function hmToMin(t) { var m = /^(\d{1,2}):(\d{2})/.exec(t || ''); return m ? +m[1] * 60 + +m[2] : -1; }
+  function renderDayGrid(box, list, isToday, onPick) {
+    box.hidden = !list.length;
+    if (!list.length) return;
+    var items = list.map(function (e) {
+      var s = hmToMin(e.start), en = hmToMin(e.end);
+      if (en <= s) en = Math.min(s + 60, 24 * 60);
+      return { e: e, s: s, en: en };
+    }).sort(function (a, b) { return a.s - b.s || b.en - a.en; });
+    var nowMin = now.getHours() * 60 + now.getMinutes();
+    var first = items[0].s, last = 0;
+    items.forEach(function (x) { last = Math.max(last, x.en); });
+    var h0 = Math.min(9, Math.floor(first / 60)), h1 = Math.max(18, Math.ceil(last / 60));
+    if (isToday) { h0 = Math.min(h0, Math.floor(nowMin / 60)); h1 = Math.max(h1, Math.ceil((nowMin + 1) / 60)); }
+    h1 = Math.min(24, Math.max(h1, h0 + 1));
+    // 겹치는 일정끼리 묶어 나란히(칸 번호 lane, 묶음의 칸 수 lanes)
+    var group = [], gEnd = -1;
+    var flush = function () {
+      var ends = [];
+      group.forEach(function (x) {
+        var k = 0; while (k < ends.length && ends[k] > x.s) k++;
+        ends[k] = x.en; x.lane = k;
+      });
+      group.forEach(function (x) { x.lanes = ends.length; });
+      group = []; gEnd = -1;
+    };
+    items.forEach(function (x) { if (group.length && x.s >= gEnd) flush(); group.push(x); gEnd = Math.max(gEnd, x.en); });
+    flush();
+    box.style.height = ((h1 - h0) * DG_H + 1) + 'px';
+    for (var h = h0; h <= h1; h++) {
+      var line = el('div', 'dg-line'); line.style.top = ((h - h0) * DG_H) + 'px';
+      if (h < h1) line.appendChild(el('span', 'dg-hr', h + '시'));
+      box.appendChild(line);
+    }
+    items.forEach(function (x) {
+      var e = x.e, top = (x.s - h0 * 60) / 60 * DG_H, ht = Math.max(24, (x.en - x.s) / 60 * DG_H - 2);
+      var b = el('button', 'dg-ev cl-' + e.color + (ht < 42 ? ' short' : '')); b.type = 'button';
+      b.style.top = (top + 1) + 'px'; b.style.height = ht + 'px';
+      b.style.left = 'calc(var(--dg-left) + (100% - var(--dg-left)) * ' + (x.lane / x.lanes) + ')';
+      b.style.width = 'calc((100% - var(--dg-left)) / ' + x.lanes + ' - 3px)';
+      b.setAttribute('aria-label', e.title + ', ' + timeText(e) + (e.location ? ', ' + e.location : '') + ', 고치기');
+      b.appendChild(el('span', 'dg-t', e.title));
+      var meta = ht < 42 ? e.start : timeText(e) + (e.location && ht >= 64 ? ' · ' + e.location : '');
+      b.appendChild(el('span', 'dg-m', meta));
+      b.addEventListener('click', function () { onPick(e); });
+      box.appendChild(b);
+    });
+    if (isToday && nowMin >= h0 * 60 && nowMin <= h1 * 60) {
+      var nl = el('div', 'dg-now'); nl.setAttribute('aria-hidden', 'true');
+      nl.style.top = ((nowMin - h0 * 60) / 60 * DG_H) + 'px';
+      box.appendChild(nl);
+    }
   }
   function renderDay() {
     var dh = document.getElementById('day-h'); if (!dh) return;
     var d = parseYmd(selKey), isToday = selKey === ymd(now);
     dh.textContent = (isToday ? '오늘, ' : '') + dayLabel(d);
     var ctb2 = document.getElementById('cal-today'); if (ctb2) ctb2.hidden = isToday && viewY === now.getFullYear() && viewM === now.getMonth();
-    var evBox = document.getElementById('day-evs');
-    evBox.textContent = '';
+    var evBox = document.getElementById('day-evs'), grid = document.getElementById('day-grid');
+    evBox.textContent = ''; grid.textContent = '';
     var evs = eventsOn(selKey);
     document.getElementById('day-none').hidden = evs.length !== 0;
-    evs.forEach(function (e) {
-      var li = el('li');
-      var b = el('button', 'ev-btn cl-' + e.color); b.type = 'button';
-      b.setAttribute('aria-label', e.title + ' 고치기');
-      var mid = el('span');
-      mid.appendChild(el('span', 'ev-t', e.title));
-      var meta = el('span', 'ev-m');
-      var t = el('span'); t.appendChild(clockIcon()); t.appendChild(document.createTextNode(timeText(e))); meta.appendChild(t);
-      if (e.location) { var l = el('span'); l.appendChild(pinIcon()); l.appendChild(document.createTextNode(e.location)); meta.appendChild(l); }
-      if (e.repeat.freq !== 'none') { var r = el('span'); r.appendChild(repeatIcon()); r.appendChild(document.createTextNode(repeatText(e.repeat, e.date))); meta.appendChild(r); }
-      if (e.alarms && e.alarms.length) { var al = el('span'); al.appendChild(bellIcon()); al.appendChild(document.createTextNode(alarmsText(e))); meta.appendChild(al); }
-      mid.appendChild(meta);
-      b.appendChild(mid);
-      var right = '';
-      if (e.dday) { var left = daysLeft(parseYmd(selKey)); if (left >= 0) right = left === 0 ? 'D-DAY' : 'D-' + left; }
-      b.appendChild(el('span', 'ev-r', right));
-      b.addEventListener('click', function () { editState = { mode: 'edit', id: e.id, occKey: selKey }; location.hash = 'event-edit'; });
-      li.appendChild(b);
-      evBox.appendChild(li);
+    var editEv = function (e) { editState = { mode: 'edit', id: e.id, occKey: selKey }; location.hash = 'event-edit'; };
+    // 종일 일정: 맨 위 색 띠
+    evs.filter(function (e) { return e.allDay; }).forEach(function (e) {
+      var li = el('li'), b = el('button', 'ev-allday cl-' + e.color); b.type = 'button';
+      b.setAttribute('aria-label', e.title + ', 종일, 고치기');
+      b.appendChild(el('span', 'ev-t', e.title));
+      if (e.dday) { var left = daysLeft(parseYmd(selKey)); if (left >= 0) b.appendChild(el('span', 'ev-r', left === 0 ? 'D-DAY' : 'D-' + left)); }
+      b.addEventListener('click', function () { editEv(e); });
+      li.appendChild(b); evBox.appendChild(li);
     });
+    evBox.hidden = !evBox.children.length;
+    renderDayGrid(grid, evs.filter(function (e) { return !e.allDay && e.start; }), isToday, editEv);
     var wd = d.getDay(), perBox = document.getElementById('day-periods'), noClass = document.getElementById('day-noclass');
     var ttBox = document.getElementById('day-tt'), ttSum = document.getElementById('day-tt-sum');
     var les = lessonsFor(selKey), nch = les.filter(function (x) { return x.ch; }).length;
@@ -1480,6 +1528,13 @@
   }
   document.querySelectorAll('[data-school]').forEach(function (b) { b.addEventListener('click', function () { openSchool(b); }); });
   function refreshCalendar() { renderMonth(false); renderDay(); renderDdays(); renderGlance(); if (typeof renderAlarmPanel === 'function') renderAlarmPanel(); }
+  /* #calendar-YYYY-MM-DD: 그날을 골라 캘린더를 열어요(위젯 하루 보기에서 일정을 누르면) */
+  window.openCalendarDay = function (k) {
+    var sd = parseYmd(k); if (!sd || isNaN(sd.getTime())) return false;
+    selKey = k; viewY = sd.getFullYear(); viewM = sd.getMonth();
+    refreshCalendar(); setTimeout(showDayPanel, 350);
+    return true;
+  };
   if (calGrid) {
     renderMonth(false); renderDay(); renderDdays(); renderWeekTable();
     document.getElementById('cal-prev').addEventListener('click', function () { viewM -= 1; if (viewM < 0) { viewM = 11; viewY -= 1; } renderMonth(true); });
@@ -5316,6 +5371,8 @@
         viewName = 'read'; navName = 'reading'; dynTitle = document.getElementById('rd-h').textContent;
       } else if (/^diary-\d{4}-\d{2}-\d{2}$/.test(name) && viewAllowed('diary') && typeof window.openDiaryDay === 'function' && window.openDiaryDay(name.slice(6))) {
         viewName = 'diary-day'; navName = 'diary';
+      } else if (/^calendar-\d{4}-\d{2}-\d{2}$/.test(name) && viewAllowed('calendar') && typeof window.openCalendarDay === 'function' && window.openCalendarDay(name.slice(9))) {
+        viewName = 'calendar'; navName = 'calendar';
       } else if ((name === 'event-new' || name === 'event-edit') && prepareEventForm(name)) {
         viewName = 'event'; navName = 'calendar';
       } else {

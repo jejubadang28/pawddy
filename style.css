@@ -1502,3 +1502,32 @@ body { overflow-x: clip; }
 .apps .site { min-height: 0; padding: 6px 2px; gap: 3px; font-size: 12.5px; }
 .apps .site-ic { width: 32px; height: 32px; font-size: 13px; }
 .apps .site-ic svg { width: 17px; height: 17px; }
+
+/* 하루 보기: 종일 띠 + 시간 칸 위 색 띠 (1/2, 구글 캘린더 '일' 보기처럼) */
+.day-evs .ev-allday {
+  width: 100%; min-height: 40px; display: flex; align-items: center; gap: 8px; padding: 6px 12px 6px 16px;
+  border: 0; border-radius: 10px; background: var(--cb); color: var(--ci); box-shadow: inset 4px 0 0 var(--c); text-align: left;
+}
+.day-evs .ev-allday .ev-t { flex: 1; min-width: 0; font-size: 15px; font-weight: 700; }
+.day-evs .ev-allday .ev-r { font-family: var(--font-num); font-weight: 600; font-size: 14px; color: var(--ci); }
+.day-evs { gap: 6px; }
+.day-evs[hidden] { display: none; }
+.day-grid { --dg-left: 46px; position: relative; margin: 14px 0 4px; }
+.day-grid[hidden] { display: none; }
+.dg-line { position: absolute; left: calc(var(--dg-left) - 6px); right: 0; height: 1px; background: var(--line); }
+.dg-hr { position: absolute; right: calc(100% + 6px); top: -8px; font-family: var(--font-num); font-size: 12px; line-height: 16px; color: var(--faint); white-space: nowrap; }
+.dg-ev {
+  position: absolute; box-sizing: border-box; display: flex; flex-direction: column; align-items: flex-start; gap: 1px;
+  padding: 4px 6px 0 10px; border: 0; border-radius: 8px; overflow: hidden; text-align: left;
+  background: var(--cb); color: var(--ci); box-shadow: inset 3px 0 0 var(--c), 0 0 0 1.5px var(--surface);
+}
+:root[data-mode="night"] .dg-ev { background: color-mix(in srgb, var(--c) 24%, var(--surface)); }
+.dg-t { max-width: 100%; font-size: 14px; font-weight: 700; line-height: 1.3; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; word-break: keep-all; overflow-wrap: anywhere; }
+.dg-m { max-width: 100%; font-size: 12px; line-height: 1.35; opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dg-ev.short { flex-direction: row; align-items: center; gap: 6px; padding-top: 0; }
+.dg-ev.short .dg-t { -webkit-line-clamp: 1; white-space: nowrap; text-overflow: ellipsis; display: block; flex: 0 1 auto; min-width: 0; }
+.dg-ev.short .dg-m { flex: none; font-family: var(--font-num); }
+.dg-ev:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; z-index: 3; }
+.dg-now { position: absolute; left: calc(var(--dg-left) - 4px); right: 0; height: 2px; margin-top: -1px; background: #D93025; z-index: 2; pointer-events: none; }
+.dg-now::before { content: ""; position: absolute; left: -5px; top: -4px; width: 10px; height: 10px; border-radius: 50%; background: #D93025; }
+:root[data-mode="night"] .dg-now, :root[data-mode="night"] .dg-now::before { background: #F28B82; }

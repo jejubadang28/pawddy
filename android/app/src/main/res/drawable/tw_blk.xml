@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 하루 보기 일정 띠 바탕(흰색 둥근 칸, 코드에서 setColorFilter 로 일정 색을 입혀요) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#FFFFFFFF" />
+    <corners android:radius="7dp" />
+</shape>

@@ -32,7 +32,7 @@ jobs:
           gradle-version: '8.9'
 
       - name: APK 만들기 (시험 열쇠)
-        run: gradle -p android :app:assembleRelease --no-daemon
+        run: gradle -p android :app:assembleRelease --no-daemon -Pshots
 
       - name: 에뮬레이터 가속 켜기
         run: |

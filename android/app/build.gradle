@@ -9,12 +9,17 @@ android {
     namespace 'io.github.jejubadang28.mybasewidget'
     compileSdk 35
 
+    buildFeatures {
+        buildConfig true
+    }
     defaultConfig {
         applicationId 'io.github.jejubadang28.mybasewidget'
         minSdk 26
         targetSdk 35
         versionCode runNumber
         versionName "1." + runNumber
+        // 시험 화면 찍기(android-shots.yml, -Pshots)에서만 켜지는 보기 자료 넣기. 진짜 릴리스는 false
+        buildConfigField "boolean", "SHOTS", project.hasProperty('shots') ? 'true' : 'false'
     }
 
     signingConfigs {

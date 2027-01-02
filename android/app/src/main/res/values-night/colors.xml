@@ -22,4 +22,6 @@
     <color name="tw_on_accent">#272120</color>
     <color name="tw_on_tint">#FCE6E2</color>
     <color name="tw_other">#6E605B</color>
+    <color name="tw_line">#3D3432</color>
+    <color name="tw_now">#F28B82</color>
 </resources>
