@@ -6,14 +6,14 @@ mkdir -p shots
 adb install -r "$APK"
 adb shell pm grant $P android.permission.POST_NOTIFICATIONS || true
 adb logcat -c
-shot() { sleep "${2:-4}"; adb exec-out screencap -p > "shots/$1.png"; }
+shot() { sleep "${2:-4}"; echo "shot $1"; timeout 30 adb exec-out screencap -p > "shots/$1.png" || echo "screencap timeout $1"; }
 down() { adb shell input swipe 540 1700 540 500 400; }
 # 화면에서 글자로 단추를 찾아 눌러요 (보기: tap "Add to home screen|Add|추가"). 둘째 값을 주면 그만큼(ms) 꾹 눌러요
 tap() {
   rm -f /tmp/ui.xml
   for _ in 1 2 3; do
     adb shell rm -f /sdcard/ui.xml
-    adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+    timeout 25 adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
     adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1 && break
     sleep 1
   done
@@ -39,18 +39,18 @@ else:
     print('not found', sys.argv[1])
 PY
 }
-adb shell am start -W -n $P/.ExtrasActivity; shot 01-extras 6
+timeout 30 adb shell am start -W -n $P/.ExtrasActivity; shot 01-extras 6
 down; shot 02-extras-down
-adb shell am start -W -a android.intent.action.VIEW -d "mybasewidget://extras/alarm" -n $P/.ExtrasActivity; shot 03-alarms
+timeout 30 adb shell am start -W -a android.intent.action.VIEW -d "mybasewidget://extras/alarm" -n $P/.ExtrasActivity; shot 03-alarms
 adb shell input keyevent KEYCODE_BACK
-adb shell am start -W -n $P/.ExtrasActivity --ei tab 2; shot 04-log
+timeout 30 adb shell am start -W -n $P/.ExtrasActivity --ei tab 2; shot 04-log
 adb shell input keyevent KEYCODE_BACK
-adb shell am start -W -n $P/.SettingsActivity; shot 05-settings 6
+timeout 30 adb shell am start -W -n $P/.SettingsActivity; shot 05-settings 6
 down; shot 06-settings-down
 adb shell input keyevent KEYCODE_BACK
 # 위젯을 홈 화면에 놓아 봐요
 adb shell input keyevent KEYCODE_HOME; sleep 2
-adb shell am start -W -a android.intent.action.VIEW -d "mybasewidget://extras/pin" -n $P/.ExtrasActivity; sleep 4
+timeout 30 adb shell am start -W -a android.intent.action.VIEW -d "mybasewidget://extras/pin" -n $P/.ExtrasActivity; sleep 4
 shot 07-pin-dialog 1
 tap "Add to home screen|Add|추가|홈 화면에 추가"; sleep 5
 shot 08-after-pin 1
@@ -59,8 +59,8 @@ adb shell input keyevent KEYCODE_HOME; shot 09-home-widget 5
 adb shell cmd uimode night yes; shot 10-home-widget-night 6
 adb shell cmd uimode night no; sleep 3
 # 앱처럼 쓰는 위젯: 시험용 가짜 연결(받아 오기는 실패해요)로 칸을 띄우고 메모를 써 봐요
-adb shell am start -W -a android.intent.action.VIEW -d "'mybasewidget://connect?u=https://script.google.com/macros/s/AKfyShotsTest/exec&k=shots-test-only-key'" -n $P/.ExtrasActivity; sleep 4
-adb shell am start -W -a android.intent.action.VIEW -d "mybasewidget://extras/pin-tab" -n $P/.ExtrasActivity; sleep 4
+timeout 30 adb shell am start -W -a android.intent.action.VIEW -d "'mybasewidget://connect?u=https://script.google.com/macros/s/AKfyShotsTest/exec&k=shots-test-only-key'" -n $P/.ExtrasActivity; sleep 4
+timeout 30 adb shell am start -W -a android.intent.action.VIEW -d "mybasewidget://extras/pin-tab" -n $P/.ExtrasActivity; sleep 4
 shot 12-tab-pin-dialog 1
 tap "Add to home screen|Add|추가|홈 화면에 추가"; sleep 5
 adb shell input keyevent KEYCODE_HOME; shot 13-tab-home 5
@@ -76,7 +76,7 @@ tap "일정"; shot 20-tab-sched 3
 tap "캘린더"; shot 21-tab-cal 3
 tap "다음 달"; shot 22-tab-cal-next 3
 # 하루 보기: 시험용 보기 일정(오늘)을 넣고, 지난달로 돌아와 오늘을 눌러요
-adb shell am start -W -a android.intent.action.VIEW -d "mybasewidget://extras/shots-events" -n $P/.ExtrasActivity; sleep 3
+timeout 30 adb shell am start -W -a android.intent.action.VIEW -d "mybasewidget://extras/shots-events" -n $P/.ExtrasActivity; sleep 3
 adb shell input keyevent KEYCODE_HOME; sleep 3
 tap "지난달"; sleep 3
 tap "[0-9]+월 [0-9]+일, 일정 [0-9]+개"; shot 22a-dayview 4
@@ -88,7 +88,7 @@ tap "메모"; sleep 2
 adb shell cmd uimode night yes; shot 23-tab-night 6
 adb shell cmd uimode night no; sleep 3
 # 알람: 학습 계획 알람을 넣고, 시각마다 따로 예약됐는지 봐요(기상 8 + 다이어리 1 + 주말 1)
-adb shell am start -W -a android.intent.action.VIEW -d "mybasewidget://extras/alarm" -n $P/.ExtrasActivity; sleep 3
+timeout 30 adb shell am start -W -a android.intent.action.VIEW -d "mybasewidget://extras/alarm" -n $P/.ExtrasActivity; sleep 3
 shot 24-alarm-list 1
 for _ in 1 2 3; do adb shell input swipe 540 1900 540 700 300; sleep 1; done
 tap "넣기|다시 넣기"; sleep 3

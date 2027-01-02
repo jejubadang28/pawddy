@@ -41,6 +41,7 @@ jobs:
           sudo udevadm trigger --name-match=kvm
 
       - name: 화면 찍기
+        timeout-minutes: 25
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
@@ -51,6 +52,7 @@ jobs:
           script: bash android/tools/shots.sh
 
       - name: shots 가지에 올리기
+        if: always()
         run: |
           set -e
           mkdir -p /tmp/out && cp -r shots/. /tmp/out/
