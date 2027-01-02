@@ -1,0 +1,1 @@
+        870d4ee io.github.jejubadang28.mybasewidget/com.google.androidbrowserhelper.trusted.DelegationService filter 6ff5d8f
