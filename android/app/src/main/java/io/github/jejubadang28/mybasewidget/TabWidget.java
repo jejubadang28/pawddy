@@ -577,7 +577,11 @@ public class TabWidget extends AppWidgetProvider {
             // 날짜나 탭이 바뀌었을 때만 지금(또는 첫 일정) 근처로 옮겨요. 1분마다 다시 그릴 때는 밀어 둔 자리를 그대로 둬요
             String key = day + "|" + today;
             if (!key.equals(p.getString("tw_scr_" + id, ""))) {
-                v.setScrollPosition(R.id.tw_day_list, scroll[0]);
+                // setScrollPosition 은 그 줄이 '보이게'만 밀어요(맨 위로 올리지 않아요). 그래서 보이는 줄 수만큼 더 아래 줄을 골라
+                // 지금 한 시간 전 줄이 맨 위에 오게 해요
+                int listDp = Render.heightDp(c, id) - 18 - 44 - 52 - 8 - 12 - 32 - (alls.isEmpty() ? 0 : 32);
+                int visible = Math.max(3, listDp / ROW_DP);
+                v.setScrollPosition(R.id.tw_day_list, scroll[0] + visible - 1);
                 p.edit().putString("tw_scr_" + id, key).apply();
             }
         }
