@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 지금 일정이 얼마나 지났는지 막대 -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@android:id/background"><shape><corners android:radius="3dp" /><solid android:color="@color/tw_prog_bg" /></shape></item>
+    <item android:id="@android:id/progress"><clip><shape><corners android:radius="3dp" /><solid android:color="@color/tw_accent" /></shape></clip></item>
+</layer-list>

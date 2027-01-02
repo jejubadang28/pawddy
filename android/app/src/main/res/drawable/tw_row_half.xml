@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 일정 탭 시간 칸: 30분 줄(더 옅게) -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:gravity="top" android:height="1dp"><shape android:shape="rectangle"><solid android:color="@color/tw_line_half" /></shape></item>
+</layer-list>

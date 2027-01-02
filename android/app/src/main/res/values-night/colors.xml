@@ -24,4 +24,7 @@
     <color name="tw_other">#6E605B</color>
     <color name="tw_line">#3D3432</color>
     <color name="tw_now">#F28B82</color>
+    <color name="tw_line_half">#3A3230</color>
+    <color name="tw_card_soft">#2C2524</color>
+    <color name="tw_prog_bg">#33FFFFFF</color>
 </resources>

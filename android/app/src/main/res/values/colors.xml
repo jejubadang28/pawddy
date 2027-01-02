@@ -32,4 +32,7 @@
     <color name="tw_other">#CDBFB8</color>
     <color name="tw_line">#EFE4DA</color>
     <color name="tw_now">#D93025</color>
+    <color name="tw_line_half">#F6EEE6</color>
+    <color name="tw_card_soft">#FBF5EE</color>
+    <color name="tw_prog_bg">#CCFFFFFF</color>
 </resources>

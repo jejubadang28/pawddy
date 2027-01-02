@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 일정 탭 시간 칸 한 줄 = 30분. 왼쪽 시각, 오른쪽 일정 띠 조각(겹치면 두 칸), 오늘은 빨간 지금 줄 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/tw_dr"
+    android:layout_width="match_parent"
+    android:layout_height="22dp"
+    android:orientation="horizontal">
+
+    <TextView android:id="@+id/tw_dr_h" android:layout_width="30dp" android:layout_height="match_parent" android:gravity="top|end" android:includeFontPadding="false" android:paddingEnd="4dp" android:textColor="@color/w_faint" android:textSize="12sp" />
+    <FrameLayout android:id="@+id/tw_dr_body" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="@drawable/tw_row_half" android:paddingEnd="4dp">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal">
+            <FrameLayout android:id="@+id/tw_l0" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:visibility="invisible">
+                <ImageView android:id="@+id/tw_l0bg" android:layout_width="match_parent" android:layout_height="match_parent" android:importantForAccessibility="no" android:scaleType="fitXY" android:src="@drawable/tw_seg_one" />
+                <ImageView android:id="@+id/tw_l0ac" android:layout_width="3dp" android:layout_height="match_parent" android:importantForAccessibility="no" android:scaleType="fitXY" android:src="@drawable/tw_acc_one" />
+                <TextView android:id="@+id/tw_l0t" android:layout_width="match_parent" android:layout_height="match_parent" android:ellipsize="end" android:gravity="center_vertical|start" android:includeFontPadding="false" android:maxLines="1" android:paddingStart="8dp" android:paddingEnd="4dp" android:textColor="@color/w_ink" android:textSize="14sp" />
+            </FrameLayout>
+            <FrameLayout android:id="@+id/tw_l1" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="3dp" android:visibility="invisible">
+                <ImageView android:id="@+id/tw_l1bg" android:layout_width="match_parent" android:layout_height="match_parent" android:importantForAccessibility="no" android:scaleType="fitXY" android:src="@drawable/tw_seg_one" />
+                <ImageView android:id="@+id/tw_l1ac" android:layout_width="3dp" android:layout_height="match_parent" android:importantForAccessibility="no" android:scaleType="fitXY" android:src="@drawable/tw_acc_one" />
+                <TextView android:id="@+id/tw_l1t" android:layout_width="match_parent" android:layout_height="match_parent" android:ellipsize="end" android:gravity="center_vertical|start" android:includeFontPadding="false" android:maxLines="1" android:paddingStart="8dp" android:paddingEnd="4dp" android:textColor="@color/w_ink" android:textSize="14sp" />
+            </FrameLayout>
+        </LinearLayout>
+        <ImageView android:id="@+id/tw_dr_now" android:layout_width="match_parent" android:layout_height="10dp" android:layout_gravity="top" android:importantForAccessibility="no" android:scaleType="fitXY" android:src="@drawable/tw_now_row" android:visibility="gone" />
+    </FrameLayout>
+</LinearLayout>

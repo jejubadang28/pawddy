@@ -32,7 +32,7 @@ public class TabService extends RemoteViewsService {
         Factory(Context c, int id, String kind) {
             this.c = c;
             this.id = id;
-            this.memo = !"sched".equals(kind);
+            this.memo = !"day".equals(kind);
         }
 
         @Override
@@ -53,9 +53,9 @@ public class TabService extends RemoteViewsService {
                     keys.add(t.optLong("at") != 0 ? t.optLong("at") : -1 - i);
                 }
             } else {
-                List<Object[]> list = TabWidget.schedRows(store, LocalDate.now());
+                List<RemoteViews> list = TabWidget.dayRows(c, new TabWidget.Colors(c), store, TabWidget.selected(Data.prefs(c), id), LocalDate.now(), null);
                 for (int i = 0; i < list.size(); i++) {
-                    rows.add(TabWidget.schedRow(c, list.get(i)));
+                    rows.add(list.get(i));
                     keys.add((long) i);
                 }
             }
